@@ -41,7 +41,22 @@ void testSubirPasajeros() {
     assert(b.isFull() == true);
 }
 
+void testMovimientos() {
+    Bus b(1, 16, 2, "derecha", 0, 0);
+    assert(b.getX() == 0);
+    assert(b.getY() == 0);
+
+    b.setx(3);
+    b.sety(4);
+    assert(b.getX() == 3);
+    assert(b.getY() == 4);
+
+    b.setDirection("arriba");
+    assert(b.getDirection() == "arriba");
+}
+
 int main() {
+    
     std::cout << "=== INICIANDO PRUEBAS UNITARIAS: CLASE BUS ===\n";
 
     testDatosYLargo();
@@ -49,6 +64,9 @@ int main() {
 
     testSubirPasajeros();
     std::cout << "  [OK] Subir pasajeros (board) y bus lleno.\n";
+
+    testMovimientos();
+    std::cout << "  [OK] Movimientos (setx, sety, setDirection).\n";
 
     std::cout << "=== TODAS LAS PRUEBAS DE BUS PASARON CORRECTAMENTE ===\n";
     return 0;
