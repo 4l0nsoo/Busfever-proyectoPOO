@@ -133,7 +133,8 @@ void BoardRenderer::draw() const {
 
     // Dibuja cada bus del tablero.
     // Ej: 34 buses en el nivel fácil.
-    for (const Bus& bus : traffic.getBuses()) {
+    for (const Vehicle* busPtr : traffic.getBuses()) {
+        const Vehicle& bus = *busPtr;
         // Largo del bus en celdas.
         // Ej: 1 carro, 2 bus mediano, 3 bus grande.
         const int length = bus.getLength();

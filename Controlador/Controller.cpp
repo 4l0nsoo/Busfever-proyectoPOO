@@ -55,12 +55,18 @@ bool Controller::processCommand(const std::string& command) {
     }
 
     // Busca el bus en el tráfico.
-    Bus* bus = traffic.getBus(id);
-    if (bus == nullptr) {
+    Vehicle* vehicle = traffic.getBus(id);
+    if (vehicle == nullptr) {
         return false;
     }
 
-    if (parking.isFull() || !traffic.canExit(*bus)) {
+    if (parking.isFull() || !traffic.canExit(*vehicle)) {
+        return false;
+    }
+    
+    // Parking solo recibe buses; si el vehiculo no es un Bus no se estaciona.
+    Bus* bus = dynamic_cast<Bus*>(vehicle);
+    if (bus == nullptr) {
         return false;
     }
 
