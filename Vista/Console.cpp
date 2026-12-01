@@ -14,21 +14,21 @@ void Console::printBoard(const Traffic& traffic) const {
         return;
     }
 
-    const std::vector<Bus>& buses = traffic.getBuses();
+    const std::vector<Vehicle*>& buses = traffic.getBuses();
     int maxBusId = 0;
-    for (const Bus& bus : buses) {
-        maxBusId = std::max(maxBusId, bus.getId());
+    for (const Vehicle* bus : buses) {
+        maxBusId = std::max(maxBusId, bus->getId());
     }
 
     const int cellWidth = std::max(
         3, static_cast<int>(std::to_string(maxBusId).size()) + 1);
     std::vector<char> directionById(maxBusId + 1, '?');
-    for (const Bus& bus : buses) {
-        const std::string direction = bus.getDirection();
-        if (direction == "arriba") directionById[bus.getId()] = '^';
-        else if (direction == "abajo") directionById[bus.getId()] = 'v';
-        else if (direction == "izquierda") directionById[bus.getId()] = '<';
-        else if (direction == "derecha") directionById[bus.getId()] = '>';
+    for (const Vehicle* bus : buses) {
+        const std::string direction = bus->getDirection();
+        if (direction == "arriba") directionById[bus->getId()] = '^';
+        else if (direction == "abajo") directionById[bus->getId()] = 'v';
+        else if (direction == "izquierda") directionById[bus->getId()] = '<';
+        else if (direction == "derecha") directionById[bus->getId()] = '>';
     }
 
     std::cout << "Tablero (ID y direccion; . = espacio libre)" << std::endl;
