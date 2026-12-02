@@ -80,7 +80,7 @@ public:
      *  El bus que se quiere sacar.
      *  true si todas las celdas del camino valen 0, false si encuentra otro bus.
      */
-    bool canExit(const Bus& bus) const;
+    bool canExit(const Vehicle& bus) const;
  
     // Busca el bus por su identificación (id).
     Vehicle* getBus(int id);

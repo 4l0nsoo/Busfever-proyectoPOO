@@ -9,3 +9,7 @@ int Bus::getLength() const {
     if (getCapacity() == 40) { return 3; }
     return 0;
 }
+
+Vehicle* Bus::clone() const {
+    return new Bus(*this); // Crea una copia del objeto Bus actual
+}

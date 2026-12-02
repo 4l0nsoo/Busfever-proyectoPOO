@@ -39,14 +39,14 @@ void ParkingRenderer::update(double seconds) {
 void ParkingRenderer::draw() const {
     // Buses del parqueadero en el orden en que llegaron.
     // Ej: [bus 2, bus 7] -> el bus 2 en el puesto 1 y el bus 7 en el puesto 2.
-    const std::vector<Bus>& buses = parking.getBuses();
+    const std::vector<Vehicle*>& buses = parking.getBuses();
 
     // Recorre los buses, sin pasarse de los 4 puestos que hay en el dibujo.
     // Ej: i = 0 es el puesto 1.
     for (std::size_t i = 0; i < buses.size() && i < static_cast<std::size_t>(SceneLayout::PARKING_SLOTS); i++) {
         // Bus de este puesto.
         // Ej: bus rojo grande.
-        const Bus& bus = buses[i];
+        const Vehicle& bus = *buses[i];
 
         // Sprite del color, tamaño y cuadro de animación del bus.
         // Ej: busgrande_1.png rojo.

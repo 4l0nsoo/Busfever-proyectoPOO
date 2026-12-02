@@ -4,7 +4,7 @@ void WaitingRoom::freePassager(Parking& slots) {
     size_t i = 0;
     while (i < seats.size()) {
         int color = seats[i].getColor();
-        Bus* bus = slots.findBus(color);
+        Vehicle* bus = slots.findBus(color);
 
         if (bus != nullptr) {
             // Llena este bus con todos los pasajeros compatibles posibles de la sala
@@ -31,7 +31,7 @@ void WaitingRoom::freePassager(Parking& slots) {
     fillFromQueue();
 }
 
-void WaitingRoom::fillBus(Bus& bus) {
+void WaitingRoom::fillBus(Vehicle& bus) {
     size_t i = 0;
     while (i < seats.size() && !bus.isFull()) {
         Passager& p = seats[i];

@@ -14,6 +14,7 @@ private:
 public:
     Vehicle(int id, int capacity, int color, const std::string& direction, int x, int y);
     virtual ~Vehicle() = default;
+    virtual Vehicle* clone() const = 0; // Cada tipo de vehículo debe implementar su propia clonación.+
 
     // Cada tipo de vehículo responde distinto: por eso es virtual puro.
     virtual int getLength() const = 0;

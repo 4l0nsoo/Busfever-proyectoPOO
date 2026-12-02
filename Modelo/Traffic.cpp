@@ -31,12 +31,12 @@ bool Traffic::inBounds(int x, int y) const {
            x >= 0 && x < static_cast<int>(grid[y].size());
 }
  
-bool Traffic::addBus(const Bus& bus) {
+bool Traffic::addBus(const Vehicle& bus) {
     int dx, dy;
     if (bus.getId() <= 0 || !directionStep(bus.getDirection(), dx, dy)) return false;
 
-    for (const Bus& current : buses) {
-        if (current.getId() == bus.getId()) return false;
+    for (const Vehicle* current : buses) {
+        if (current->getId() == bus.getId()) return false;
     }
  
     // Las coordenadas del nivel son la esquina inferior izquierda; las celdas crecen en x o y.
@@ -55,13 +55,13 @@ bool Traffic::addBus(const Bus& bus) {
         int cy = bus.getY() + cellDy * i;
         grid[cy][cx] = bus.getId();
     }
-    buses.push_back(bus);
+    buses.push_back(const_cast<Vehicle*>(&bus));
     return true;
 }
  
 bool Traffic::removeBus(int id) {
     for (size_t i = 0; i < buses.size(); i++) {
-        if (buses[i].getId() == id) {
+        if (buses[i]->getId() == id) {
             // Liberar las celdas del grid que tenían este id.
             for (auto& row : grid)
                 for (int& cell : row)
@@ -73,7 +73,7 @@ bool Traffic::removeBus(int id) {
     return false;
 }
  
-bool Traffic::canExit(const Bus& bus) const {
+bool Traffic::canExit(const Vehicle& bus) const {
     int dx, dy;
     if (!directionStep(bus.getDirection(), dx, dy)) return false;
     if (!inBounds(bus.getX(), bus.getY())) return false;
@@ -97,14 +97,14 @@ bool Traffic::canExit(const Bus& bus) const {
     return true;
 }
 
-Bus* Traffic::getBus(int id) {
-    for (Bus& b : buses) {
-        if (b.getId() == id) return &b;
+Vehicle* Traffic::getBus(int id) {
+    for (const Vehicle* b : buses) {
+        if (b->getId() == id) return const_cast<Vehicle*>(b);
     }
     return nullptr;
 }
 
-const std::vector<Bus>& Traffic::getBuses() const {
+const std::vector<Vehicle*>& Traffic::getBuses() const {
     return buses;
 }
  
