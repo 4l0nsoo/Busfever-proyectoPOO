@@ -62,6 +62,9 @@ private:
  
 public:
     Traffic() = default;
+    ~Traffic();
+    Traffic(const Traffic&) = delete;
+    Traffic& operator=(const Traffic&) = delete;
  
     // Crea un tablero vacío de width x height celdas.
     Traffic(int width, int height);

@@ -13,6 +13,7 @@ void Traffic::initializeBoard(int width, int height) {
     }
 
     grid.assign(height, std::vector<int>(width, 0));
+    for (Vehicle* v : buses) delete v;
     buses.clear();
 }
 
@@ -31,6 +32,11 @@ bool Traffic::inBounds(int x, int y) const {
            x >= 0 && x < static_cast<int>(grid[y].size());
 }
  
+
+Traffic::~Traffic() {
+    for (Vehicle* v : buses) delete v;
+}
+
 bool Traffic::addBus(const Vehicle& bus) {
     int dx, dy;
     if (bus.getId() <= 0 || !directionStep(bus.getDirection(), dx, dy)) return false;
@@ -56,6 +62,7 @@ bool Traffic::addBus(const Vehicle& bus) {
         grid[cy][cx] = bus.getId();
     }
     buses.push_back(const_cast<Vehicle*>(&bus));
+    buses.push_back(bus.clone());
     return true;
 }
  
@@ -66,6 +73,7 @@ bool Traffic::removeBus(int id) {
             for (auto& row : grid)
                 for (int& cell : row)
                     if (cell == id) cell = 0;
+            delete buses[i];        
             buses.erase(buses.begin() + i);
             return true;
         }

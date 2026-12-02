@@ -9,4 +9,5 @@ public:
 
     // Sobrescribe el método virtual puro de Vehicle.
     int getLength() const override;
+    Vehicle* clone() const override { return new Bus(*this); }
 };

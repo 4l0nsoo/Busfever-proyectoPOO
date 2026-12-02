@@ -18,6 +18,7 @@ public:
 
     // Cada tipo de vehículo responde distinto: por eso es virtual puro.
     virtual int getLength() const = 0;
+    virtual Vehicle* clone() const = 0;
 
     int board(int n);
     bool isFull() const;
