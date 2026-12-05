@@ -81,7 +81,9 @@ private:
     enum class Screen {
         Menu,
         Playing,
-        Paused
+        Paused,
+        Won,
+        Lost
     };
 
     // Controller que carga los niveles y procesa los comandos.
@@ -124,6 +126,8 @@ private:
     // Ej: "C:/Windows/Fonts/arialbd.ttf".
     std::string fontPath;
 
+
+    Difficulty currentDifficulty = Difficulty::Easy;
     // Pide al Controller cargar el nivel y actualiza el título; retorna false si falla.
     // Ej: loadLevel(window, Difficulty::Hard) carga nivel3_dificil.txt.
     bool loadLevel(AllegroWindow& window, Difficulty difficulty);

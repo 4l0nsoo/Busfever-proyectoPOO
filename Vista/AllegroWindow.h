@@ -80,6 +80,9 @@ public:
     // Ej: se llama solo cuando window sale del main.
     ~AllegroWindow();
 
+    // Cambia el cursor a la flecha o a la mano según el parámetro.
+    void setPointerCursor(bool pointer);
+
     // Se prohíbe copiar la ventana: dos objetos destruirían la misma ventana.
     // Ej: AllegroWindow otra = window; da error de compilación (y está bien que lo dé).
     AllegroWindow(const AllegroWindow&) = delete;

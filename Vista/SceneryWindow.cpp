@@ -9,7 +9,8 @@
 #include "menus/MainMenu.h"
 #include "menus/PauseMenu.h"
 #include "PauseButton.h"
-
+#include "menus/LossMenu.h"
+#include "menus/WinMenu.h"
 // Trae std::exception para atrapar los errores al cargar un nivel.
 // Ej: catch (const std::exception& error).
 #include <exception>
@@ -29,6 +30,9 @@ SceneryWindow::SceneryWindow(Controller& controller, const Traffic& traffic, con
       spritesPath(spritesPath), fontPath(fontPath) {}
 
 bool SceneryWindow::loadLevel(AllegroWindow& window, Difficulty difficulty) {
+
+    controller.loadLevel(difficulty);
+    currentDifficulty = difficulty;
     // Intenta cargar el nivel; si el archivo tiene errores, se atrapa la excepción.
     // Ej: si falta nivel2_normal.txt, se muestra el error y se sigue en el menú.
     try {
@@ -80,6 +84,10 @@ bool SceneryWindow::run() {
     mainMenu.loadFonts(fontPath);
     PauseMenu pauseMenu;
     pauseMenu.loadFonts(fontPath);
+    WinMenu winMenu;
+    winMenu.loadFonts(fontPath);
+    LossMenu lossMenu;
+    lossMenu.loadFonts(fontPath);
 
     // Botón de pausa que se ve mientras se juega.
     // Ej: esquina de arriba a la derecha.
@@ -97,10 +105,14 @@ bool SceneryWindow::run() {
     const std::vector<IRenderable*> menuLayers = {&scenery, &mainMenu};
     const std::vector<IRenderable*> playLayers = {&scenery, &passengers, &board, &parkingView, &pauseButton};
     const std::vector<IRenderable*> pausedLayers = {&scenery, &passengers, &board, &parkingView, &pauseMenu};
+    const std::vector<IRenderable*> wonLayers = {&scenery, &passengers, &board, &parkingView, &winMenu};
+    const std::vector<IRenderable*> lostLayers = {&scenery, &passengers, &board, &parkingView, &lossMenu};
 
     // En pausa solo se actualiza el menú de pausa: el juego queda congelado.
     // Ej: las personas dejan de caminar.
     const std::vector<IRenderable*> pausedUpdates = {&pauseMenu};
+    const std::vector<IRenderable*> wonUpdates = {&winMenu};
+    const std::vector<IRenderable*> lostUpdates = {&lossMenu};
 
     // Pantalla actual: se empieza en el menú principal.
     // Ej: pasa a Screen::Playing cuando se elige un nivel.
@@ -176,8 +188,18 @@ bool SceneryWindow::run() {
                 mainMenu.setMousePosition(x, y);
             } else if (screen == Screen::Playing) {
                 pauseButton.setMousePosition(x, y);
-            } else {
+                const bool sobreVehiculo = board.vehicleAt(x, y) > 0;
+                const bool sobrePausa = pauseButton.contains(x, y);
+                window.setPointerCursor(sobreVehiculo || sobrePausa);
+            } else if (screen == Screen::Paused) {
                 pauseMenu.setMousePosition(x, y);
+                window.setPointerCursor(pauseMenu.optionAt(x, y) != MenuOption::None);
+            } else if (screen == Screen::Won) {
+                winMenu.setMousePosition(x, y);
+                window.setPointerCursor(winMenu.optionAt(x, y) != MenuOption::None);
+            } else if (screen == Screen::Lost) {
+                lossMenu.setMousePosition(x, y);
+                window.setPointerCursor(lossMenu.optionAt(x, y) != MenuOption::None);
             }
         }
         // Si hizo clic, se revisa qué tocó según la pantalla.
@@ -201,20 +223,76 @@ bool SceneryWindow::run() {
             }
             // En el juego: un clic en el botón de pausa abre el menú de pausa.
             // Ej: las personas se quedan quietas.
-            else if (screen == Screen::Playing) {
-                if (pauseButton.contains(x, y)) {
-                    screen = Screen::Paused;
-                    console.printMessage("Juego en pausa.");
+            
+else if (screen == Screen::Playing &&
+         event.mouse.button == 1) {
+
+    if (pauseButton.contains(x, y)) {
+        screen = Screen::Paused;
+        console.printMessage("Juego en pausa.");
+    }
+    else if (!levelWon && !levelLost) {
+
+        const int id = board.vehicleAt(x, y);
+
+        if (id > 0) {
+            const bool success =
+                controller.processCommand(std::to_string(id));
+
+            if (success) {
+                passengers.syncWithModel();
+                console.printMessage(
+                    "Vehiculo enviado al estacionamiento."
+                );
+
+                // Actualizar estado de la partida.
+                if (controller.win()) {
+                    levelWon = true;
+                    screen = Screen::Won;
+                    window.setTitle(title + " - ¡Ganaste!");
+                    console.printWin();
+                }
+                else if (controller.lose()) {
+                    levelLost = true;
+                    screen = Screen::Lost;
+                    window.setTitle(title + " - Perdiste");
+                    console.printLoss();
+                }
+                else {
+                    showTurnInConsole();
                 }
             }
+            else {
+                console.printError(
+                    "El vehiculo no puede salir."
+                );
+            }
+        }
+    }
+}
+
             // En la pausa: "Continuar" vuelve al juego y "Retirarse" al menú principal.
             // Ej: después de retirarse hay que elegir un nivel otra vez.
-            else {
+            else if (screen == Screen::Paused) {
                 const MenuOption option = pauseMenu.optionAt(x, y);
                 if (option == MenuOption::Resume) {
                     screen = Screen::Playing;
                     console.printMessage("Juego reanudado.");
                     showTurnInConsole();
+                } else if (option == MenuOption::Retire) {
+                    goToMenu();
+                }
+            }
+            else if (screen == Screen::Won || screen == Screen::Lost) {
+                const MenuOption option = (screen == Screen::Won)
+                                              ? winMenu.optionAt(x, y)
+                                              : lossMenu.optionAt(x, y);
+                if (option == MenuOption::Restart) {
+                    requestedLevel = LevelCatalog::getNumber(currentDifficulty);
+                } else if (option == MenuOption::NextLevel) {
+                    int next = LevelCatalog::getNumber(currentDifficulty) + 1;
+                    if (next > 3) next = 1;
+                    requestedLevel = next;
                 } else if (option == MenuOption::Retire) {
                     goToMenu();
                 }
@@ -250,7 +328,7 @@ bool SceneryWindow::run() {
             }
             // En la pausa: ESC o P vuelven al juego.
             // Ej: igual que hacer clic en "Continuar".
-            else if (pauseKey) {
+            else if (screen == Screen::Paused && pauseKey) {
                 screen = Screen::Playing;
                 console.printMessage("Juego reanudado.");
                 showTurnInConsole();
@@ -313,12 +391,14 @@ bool SceneryWindow::run() {
                     // Ej: después de sacar el último bus -> "Ganaste." en la consola y en el título de la ventana.
                     if (controller.win()) {
                         levelWon = true;
+                        screen = Screen::Won;
                         console.printWin();
                         console.printMessage("Escribe 'salir' para volver al menu.");
                         window.setTitle(title + " - ¡Ganaste!");
                     //Si el parking esta lleno y los buses no son del color de los pasajeros esperando perdiste
                     } else if (controller.lose()){
                         levelLost = true;
+                        screen = Screen::Lost;
                         console.printLoss();
                         console.printMessage("Escribe 'salir' para volver al menu.");
                         window.setTitle(title + " - Perdiste");
@@ -340,7 +420,9 @@ bool SceneryWindow::run() {
             // Ej: en el juego, fondo, personas, tablero, parqueadero y botón de pausa.
             const std::vector<IRenderable*>& updates =
                 (screen == Screen::Menu) ? menuLayers :
-                (screen == Screen::Playing) ? playLayers : pausedUpdates;
+                (screen == Screen::Playing) ? playLayers :
+                (screen == Screen::Paused) ? pausedUpdates :
+                (screen == Screen::Won) ? wonUpdates : lostUpdates;
             for (IRenderable* layer : updates) {
                 layer->update(window.getFrameSeconds());
             }
@@ -360,8 +442,11 @@ bool SceneryWindow::run() {
             const std::string levelName = "Nivel " + std::to_string(LevelCatalog::getNumber(difficulty)) +
                                           " (" + LevelCatalog::getName(difficulty) + ")";
             pauseMenu.setLevelName(levelName);
+            winMenu.setLevelName(levelName);
+            lossMenu.setLevelName(levelName);
             screen = Screen::Playing;
             levelWon = false;
+            levelLost = false;
             redraw = true;
 
             // La consola empieza el juego de este nivel: título, tablero y pregunta.
@@ -380,7 +465,9 @@ bool SceneryWindow::run() {
             // Ej: en pausa, el juego congelado y encima el menú de pausa.
             const std::vector<IRenderable*>& layers =
                 (screen == Screen::Menu) ? menuLayers :
-                (screen == Screen::Playing) ? playLayers : pausedLayers;
+                (screen == Screen::Playing) ? playLayers :
+                (screen == Screen::Paused) ? pausedLayers :
+                (screen == Screen::Won) ? wonLayers : lostLayers;
 
             // Dibuja cada capa en orden (cada una con su propio draw: polimorfismo).
             // Ej: fondo, personas, tablero, parqueadero y botón de pausa.

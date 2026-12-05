@@ -74,6 +74,10 @@ public:
     // Ej: board.update(1.0 / 60.0);
     void update(double seconds) override;
 
+    // Retorna el id del bus que está en la celda donde se hizo clic (0 si no hay bus).
+    // Ej: vehicleAt(100, 200) -> 7 (bus con id 7); vehicleAt(300, 400) -> 0 (no hay bus).
+    int vehicleAt(float mouseX, float mouseY) const;
+
     // Dibuja las celdas y todos los buses del tablero.
     // Ej: board.draw(); después de dibujar el fondo.
     void draw() const override;
