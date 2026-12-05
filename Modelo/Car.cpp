@@ -7,6 +7,6 @@ int Car::getLength() const {
     return 1;
 }
 
-Vehicle* Car::clone() const {
+Car* Car::clone() const {
     return new Car(*this);
 }

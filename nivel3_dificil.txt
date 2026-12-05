@@ -1,9 +1,9 @@
 # Bus Fever Party - Nivel 3 (Dificil, 16x16)
 # Colores: 1=rojo 2=azul 3=amarillo 4=verde 5=rosa
 # Direcciones: arriba, abajo, izquierda, derecha
-# Posicion (x,y) de un bus = su celda inferior izquierda. x crece hacia la derecha, y crece hacia arriba. Origen (0,0) abajo a la izquierda.
-# Largo: 1 casilla = carro (16 pasajeros), 2 = bus mediano (24), 3 = bus grande (40)
-# MATRIZ: id del bus que ocupa cada celda (0 = libre), se imprime como se ve en pantalla (fila de arriba primero)
+# Posicion (x,y): celda inferior izquierda del vehiculo. x crece a la derecha, y hacia arriba. Origen (0,0) abajo a la izquierda.
+# Tipos: CAR = longitud 1 / capacidad 16; VAN = longitud 2 / capacidad 24; BUS = longitud 3 / capacidad 40.
+# MATRIZ: id del vehiculo que ocupa cada celda (0 = libre), fila superior primero.
 
 TABLERO 16 16
 
@@ -195,131 +195,131 @@ PASAJEROS 167
 5 24
 2 32
 
-BUSES 126
-# id color x y direccion largo capacidad
-1 2 0 13 arriba 3 40
-2 5 1 15 izquierda 2 24
-3 1 3 14 arriba 2 24
-4 3 4 15 arriba 1 16
-5 4 5 13 arriba 3 40
-6 2 6 13 arriba 3 40
-7 3 7 15 arriba 1 16
-8 4 8 14 arriba 2 24
-9 3 9 14 arriba 2 24
-10 1 10 15 derecha 2 24
-11 4 12 14 arriba 2 24
-12 1 13 15 derecha 1 16
-13 2 14 15 derecha 2 24
-14 4 1 14 izquierda 2 24
-15 2 4 13 arriba 2 24
-16 5 7 14 arriba 1 16
-17 2 10 14 derecha 2 24
-18 5 13 14 derecha 3 40
-19 3 1 12 arriba 2 24
-20 2 2 12 arriba 2 24
-21 4 3 11 arriba 3 40
-22 3 7 12 arriba 2 24
-23 1 8 11 arriba 3 40
-24 2 9 11 arriba 3 40
-25 5 10 13 derecha 2 24
-26 1 12 12 arriba 2 24
-27 4 13 13 derecha 3 40
-28 4 0 12 izquierda 1 16
-29 1 4 12 izquierda 3 40
-30 3 10 10 arriba 3 40
-31 1 11 10 arriba 3 40
-32 2 13 12 derecha 1 16
-33 3 14 12 derecha 2 24
-34 3 0 10 arriba 2 24
-35 1 1 9 arriba 3 40
-36 5 2 11 arriba 1 16
-37 4 4 11 izquierda 3 40
-38 5 7 10 arriba 2 24
-39 3 12 11 arriba 1 16
-40 5 13 11 derecha 3 40
-41 3 2 10 izquierda 2 24
-42 2 4 10 izquierda 3 40
-43 3 8 8 arriba 3 40
-44 4 9 8 arriba 3 40
-45 2 12 10 arriba 1 16
-46 1 13 10 derecha 3 40
-47 4 0 9 izquierda 1 16
-48 2 2 9 arriba 1 16
-49 3 3 9 arriba 1 16
-50 1 4 9 izquierda 4 40
-51 2 10 9 derecha 2 24
-52 3 12 7 arriba 3 40
-53 5 13 9 derecha 2 24
-54 2 15 9 arriba 1 16
-55 3 0 8 izquierda 1 16
-56 5 1 8 izquierda 3 40
-57 3 4 6 abajo 3 40
-58 5 5 8 abajo 1 16
-59 2 6 7 abajo 2 24
-60 4 7 8 arriba 1 16
-61 5 10 8 derecha 2 24
-62 3 13 8 derecha 2 24
-63 5 15 8 arriba 1 16
-64 1 0 7 izquierda 1 16
-65 4 1 5 abajo 3 40
-66 1 2 6 abajo 2 24
-67 2 3 7 abajo 1 16
-68 4 5 6 abajo 2 24
-69 1 7 7 derecha 3 40
-70 2 10 7 derecha 1 16
-71 4 11 7 derecha 1 16
-72 1 13 7 derecha 2 24
-73 2 15 7 arriba 1 16
-74 2 0 4 abajo 3 40
-75 1 3 4 abajo 3 40
-76 3 6 4 abajo 3 40
-77 2 7 6 derecha 3 40
-78 3 10 6 derecha 2 24
-79 4 12 4 abajo 3 40
-80 5 13 5 abajo 2 24
-81 3 14 6 derecha 2 24
-82 3 2 5 abajo 1 16
-83 2 4 3 abajo 3 40
-84 1 5 3 abajo 3 40
-85 5 7 5 derecha 2 24
-86 5 9 5 derecha 3 40
-87 2 14 5 derecha 2 24
-88 3 1 2 abajo 3 40
-89 5 2 4 abajo 1 16
-90 1 7 4 derecha 2 24
-91 2 9 4 derecha 3 40
-92 5 13 4 derecha 3 40
-93 4 0 3 izquierda 1 16
-94 2 2 1 abajo 3 40
-95 4 3 2 abajo 2 24
-96 2 6 3 abajo 1 16
-97 4 7 3 derecha 3 40
-98 3 10 3 derecha 1 16
-99 1 11 3 derecha 2 24
-100 2 13 2 abajo 2 24
-101 3 14 2 abajo 2 24
-102 4 15 2 abajo 2 24
-103 2 0 1 abajo 2 24
-104 5 4 2 izquierda 2 24
-105 4 6 1 abajo 2 24
-106 2 7 2 izquierda 1 16
-107 1 8 2 izquierda 1 16
-108 5 9 2 izquierda 1 16
-109 2 10 0 abajo 3 40
-110 3 11 2 derecha 2 24
-111 1 1 1 izquierda 1 16
-112 3 3 1 izquierda 3 40
-113 3 7 0 abajo 2 24
-114 5 8 1 izquierda 2 24
-115 1 11 1 abajo 1 16
-116 3 12 1 abajo 1 16
-117 4 13 0 abajo 2 24
-118 2 14 1 derecha 2 24
-119 3 0 0 izquierda 3 40
-120 2 3 0 izquierda 2 24
-121 5 5 0 izquierda 2 24
-122 2 8 0 abajo 1 16
-123 4 9 0 abajo 1 16
-124 5 11 0 abajo 1 16
-125 2 12 0 abajo 1 16
-126 5 14 0 derecha 2 24
+VEHICULOS 126
+# TIPO ID COLOR X Y DIRECCION
+BUS 1 2 0 13 arriba
+VAN 2 5 1 15 izquierda
+VAN 3 1 3 14 arriba
+CAR 4 3 4 15 arriba
+BUS 5 4 5 13 arriba
+BUS 6 2 6 13 arriba
+CAR 7 3 7 15 arriba
+VAN 8 4 8 14 arriba
+VAN 9 3 9 14 arriba
+VAN 10 1 10 15 derecha
+VAN 11 4 12 14 arriba
+CAR 12 1 13 15 derecha
+VAN 13 2 14 15 derecha
+VAN 14 4 1 14 izquierda
+VAN 15 2 4 13 arriba
+CAR 16 5 7 14 arriba
+VAN 17 2 10 14 derecha
+BUS 18 5 13 14 derecha
+VAN 19 3 1 12 arriba
+VAN 20 2 2 12 arriba
+BUS 21 4 3 11 arriba
+VAN 22 3 7 12 arriba
+BUS 23 1 8 11 arriba
+BUS 24 2 9 11 arriba
+VAN 25 5 10 13 derecha
+VAN 26 1 12 12 arriba
+BUS 27 4 13 13 derecha
+CAR 28 4 0 12 izquierda
+BUS 29 1 4 12 izquierda
+BUS 30 3 10 10 arriba
+BUS 31 1 11 10 arriba
+CAR 32 2 13 12 derecha
+VAN 33 3 14 12 derecha
+VAN 34 3 0 10 arriba
+BUS 35 1 1 9 arriba
+CAR 36 5 2 11 arriba
+BUS 37 4 4 11 izquierda
+VAN 38 5 7 10 arriba
+CAR 39 3 12 11 arriba
+BUS 40 5 13 11 derecha
+VAN 41 3 2 10 izquierda
+BUS 42 2 4 10 izquierda
+BUS 43 3 8 8 arriba
+BUS 44 4 9 8 arriba
+CAR 45 2 12 10 arriba
+BUS 46 1 13 10 derecha
+CAR 47 4 0 9 izquierda
+CAR 48 2 2 9 arriba
+CAR 49 3 3 9 arriba
+BUS 50 1 4 9 izquierda
+VAN 51 2 10 9 derecha
+BUS 52 3 12 7 arriba
+VAN 53 5 13 9 derecha
+CAR 54 2 15 9 arriba
+CAR 55 3 0 8 izquierda
+BUS 56 5 1 8 izquierda
+BUS 57 3 4 6 abajo
+CAR 58 5 5 8 abajo
+VAN 59 2 6 7 abajo
+CAR 60 4 7 8 arriba
+VAN 61 5 10 8 derecha
+VAN 62 3 13 8 derecha
+CAR 63 5 15 8 arriba
+CAR 64 1 0 7 izquierda
+BUS 65 4 1 5 abajo
+VAN 66 1 2 6 abajo
+CAR 67 2 3 7 abajo
+VAN 68 4 5 6 abajo
+BUS 69 1 7 7 derecha
+CAR 70 2 10 7 derecha
+CAR 71 4 11 7 derecha
+VAN 72 1 13 7 derecha
+CAR 73 2 15 7 arriba
+BUS 74 2 0 4 abajo
+BUS 75 1 3 4 abajo
+BUS 76 3 6 4 abajo
+BUS 77 2 7 6 derecha
+VAN 78 3 10 6 derecha
+BUS 79 4 12 4 abajo
+VAN 80 5 13 5 abajo
+VAN 81 3 14 6 derecha
+CAR 82 3 2 5 abajo
+BUS 83 2 4 3 abajo
+BUS 84 1 5 3 abajo
+VAN 85 5 7 5 derecha
+BUS 86 5 9 5 derecha
+VAN 87 2 14 5 derecha
+BUS 88 3 1 2 abajo
+CAR 89 5 2 4 abajo
+VAN 90 1 7 4 derecha
+BUS 91 2 9 4 derecha
+BUS 92 5 13 4 derecha
+CAR 93 4 0 3 izquierda
+BUS 94 2 2 1 abajo
+VAN 95 4 3 2 abajo
+CAR 96 2 6 3 abajo
+BUS 97 4 7 3 derecha
+CAR 98 3 10 3 derecha
+VAN 99 1 11 3 derecha
+VAN 100 2 13 2 abajo
+VAN 101 3 14 2 abajo
+VAN 102 4 15 2 abajo
+VAN 103 2 0 1 abajo
+VAN 104 5 4 2 izquierda
+VAN 105 4 6 1 abajo
+CAR 106 2 7 2 izquierda
+CAR 107 1 8 2 izquierda
+CAR 108 5 9 2 izquierda
+BUS 109 2 10 0 abajo
+VAN 110 3 11 2 derecha
+CAR 111 1 1 1 izquierda
+BUS 112 3 3 1 izquierda
+VAN 113 3 7 0 abajo
+VAN 114 5 8 1 izquierda
+CAR 115 1 11 1 abajo
+CAR 116 3 12 1 abajo
+VAN 117 4 13 0 abajo
+VAN 118 2 14 1 derecha
+BUS 119 3 0 0 izquierda
+VAN 120 2 3 0 izquierda
+VAN 121 5 5 0 izquierda
+CAR 122 2 8 0 abajo
+CAR 123 4 9 0 abajo
+CAR 124 5 11 0 abajo
+CAR 125 2 12 0 abajo
+VAN 126 5 14 0 derecha

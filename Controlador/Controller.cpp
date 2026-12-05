@@ -37,50 +37,50 @@ Difficulty Controller::getCurrentDifficulty() const {
     return currentDifficulty;
 }
 
+
 bool Controller::processCommand(const std::string& command) {
     int id;
     std::size_t parsedCharacters = 0;
 
-    // Convierte el comando a un ID y rechaza texto adicional.
+    // Convertir el comando a un ID.
     try {
         id = std::stoi(command, &parsedCharacters);
-    } catch (const std::invalid_argument&) {
+    }
+    catch (const std::invalid_argument&) {
         return false;
-    } catch (const std::out_of_range&) {
+    }
+    catch (const std::out_of_range&) {
         return false;
     }
 
+    // Rechazar texto adicional.
     if (parsedCharacters != command.size()) {
         return false;
     }
 
-    // Busca el bus en el tráfico.
-    Vehicle* bus = traffic.getBus(id);
-    if (bus == nullptr) {
+    // Buscar el vehículo.
     Vehicle* vehicle = traffic.getBus(id);
+
     if (vehicle == nullptr) {
         return false;
     }
 
+    // Comprobar si puede salir.
     if (parking.isFull() || !traffic.canExit(*vehicle)) {
         return false;
     }
-    
-    // Parking solo recibe buses; si el vehiculo no es un Bus no se estaciona.
-    Bus* bus = dynamic_cast<Bus*>(vehicle);
-    if (bus == nullptr) {
-        return false;
-    }
 
-    // Conserva una copia antes de quitar el bus del tráfico.
-    Vehicle* busLeaving = bus->clone();
+    // Parking crea su propia copia polimórfica.
+    parking.receiveBus(*vehicle);
+
+    // Eliminar el original del tablero.
     if (!traffic.removeBus(id)) {
         return false;
     }
-    parking.receiveBus(*busLeaving);
-    //llama al abordaje despues de estacionar 
-    // Ejecutar embarque de pasajeros hacia los buses estacionados
+
+    // Ejecutar el embarque.
     waitingRoom.freePassager(parking);
+
     return true;
 }
 

@@ -3,10 +3,10 @@
  * @brief Definición de la clase TextLevelLoader
  *
  * @details
- * Carga un nivel desde un archivo plano .txt con las secciones TABLERO,
- * MATRIZ, PASAJEROS y BUSES. Crea el tablero en Traffic, agrega cada bus y
- * agrega cada grupo de pasajeros a la fila estática (Queue). Si el archivo
- * tiene un error, lanza una excepción con un mensaje que explica el problema.
+ * Carga niveles .txt con las secciones TABLERO, MATRIZ, PASAJEROS y VEHICULOS.
+ * Interpreta CAR, VAN y BUS, crea sus objetos correspondientes y agrega
+ * cada vehiculo a Traffic. Agrega los grupos de pasajeros a Queue.
+ * Verifica los conteos declarados y lanza excepciones ante datos invalidos.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -19,15 +19,15 @@
  *  - Abrir y leer línea a línea el archivo del nivel.
  *  - Ignorar comentarios (#) y líneas vacías.
  *  - Crear el tablero con las dimensiones de TABLERO.
- *  - Crear los buses de la sección BUSES y agregarlos a Traffic.
+ *  - Crear Car, Van y Bus desde VEHICULOS y agregarlos a Traffic.
  *  - Crear los grupos de PASAJEROS y agregarlos a Queue.
- *  - Validar que la cantidad de buses y pasajeros coincida con la declarada.
+ *  - Validar que los conteos de vehiculos y pasajeros coincidan con los declarados.
  *
  * Colaboradores:
  *  - ILevelLoader:
  *      * Es la interfaz que implementa.
- *  - Traffic, Bus:
- *      * Recibe el tablero y los buses del nivel.
+ *  - Traffic, Vehicle, Car, Van, Bus:
+ *      * Recibe el tablero y los vehiculos del nivel.
  *  - Queue, Passager:
  *      * Recibe los grupos de pasajeros en el orden exacto del archivo.
  *
@@ -43,6 +43,6 @@
 class TextLevelLoader : public ILevelLoader {
 public:
     // Lee el archivo .txt y llena traffic y queue; lanza std::runtime_error si algo está mal.
-    // Ej: loader.load("nivel2_normal.txt", traffic, queue); carga 71 buses y 95 grupos.
+    // Ej: loader.load("nivel2_normal.txt", traffic, queue); carga 71 vehiculos y 95 grupos.
     void load(const std::string& path, Traffic& traffic, Queue& queue) const override;
 };
