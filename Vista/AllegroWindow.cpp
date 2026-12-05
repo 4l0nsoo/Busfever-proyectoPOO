@@ -252,3 +252,14 @@ float AllegroWindow::getScale() const {
     // Ej: 0.9 si la ventana se muestra al 90 %.
     return scale;
 }
+
+void AllegroWindow::setPointerCursor(bool pointer) {
+    if (display == nullptr) return;
+
+    al_set_system_mouse_cursor(
+        display,
+        pointer
+            ? ALLEGRO_SYSTEM_MOUSE_CURSOR_LINK
+            : ALLEGRO_SYSTEM_MOUSE_CURSOR_DEFAULT
+    );
+}

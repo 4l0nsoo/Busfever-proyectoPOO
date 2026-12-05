@@ -193,3 +193,48 @@ void BoardRenderer::draw() const {
                                       directionAngle(direction), 0);
     }
 }
+
+// Retorna el id del bus que está en la celda donde se hizo clic (0 si no hay bus).
+int BoardRenderer::vehicleAt(float mouseX, float mouseY) const {
+    const auto& grid = traffic.getGrid();
+
+    if (grid.empty() || grid.front().empty()) {
+        return 0;
+    }
+
+    const int rows = static_cast<int>(grid.size());
+    const int columns = static_cast<int>(grid.front().size());
+
+    const float cell = computeCellSize();
+
+    if (cell <= 0.0f) {
+        return 0;
+    }
+
+    // Misma posición que utiliza draw().
+    const float originX =
+        SceneLayout::BOARD_X +
+        (SceneLayout::BOARD_WIDTH - columns * cell) / 2.0f;
+
+    const float originY =
+        SceneLayout::BOARD_Y +
+        (SceneLayout::BOARD_HEIGHT - rows * cell) / 2.0f;
+
+    // Comprobar que el clic esté dentro del tablero.
+    if (mouseX < originX || mouseY < originY ||
+        mouseX >= originX + columns * cell ||
+        mouseY >= originY + rows * cell) {
+        return 0;
+    }
+
+    // Coordenadas de la celda seleccionada.
+    const int column = static_cast<int>((mouseX - originX) / cell);
+    const int screenRow = static_cast<int>((mouseY - originY) / cell);
+
+    // La pantalla crece hacia abajo;
+    // el modelo crece hacia arriba.
+    const int modelRow = rows - 1 - screenRow;
+
+    // El grid ya guarda el ID del vehículo.
+    return grid[modelRow][column];
+}

@@ -176,6 +176,10 @@ bool SceneryWindow::run() {
                 mainMenu.setMousePosition(x, y);
             } else if (screen == Screen::Playing) {
                 pauseButton.setMousePosition(x, y);
+                    const bool sobreVehiculo = board.vehicleAt(x, y) > 0;
+                    const bool sobrePausa = pauseButton.contains(x, y);
+
+                    window.setPointerCursor(sobreVehiculo || sobrePausa);
             } else {
                 pauseMenu.setMousePosition(x, y);
             }
@@ -201,12 +205,50 @@ bool SceneryWindow::run() {
             }
             // En el juego: un clic en el botón de pausa abre el menú de pausa.
             // Ej: las personas se quedan quietas.
-            else if (screen == Screen::Playing) {
-                if (pauseButton.contains(x, y)) {
-                    screen = Screen::Paused;
-                    console.printMessage("Juego en pausa.");
+            
+else if (screen == Screen::Playing &&
+         event.mouse.button == 1) {
+
+    if (pauseButton.contains(x, y)) {
+        screen = Screen::Paused;
+        console.printMessage("Juego en pausa.");
+    }
+    else if (!levelWon && !levelLost) {
+
+        const int id = board.vehicleAt(x, y);
+
+        if (id > 0) {
+            const bool success =
+                controller.processCommand(std::to_string(id));
+
+            if (success) {
+                passengers.syncWithModel();
+                console.printMessage(
+                    "Vehiculo enviado al estacionamiento."
+                );
+
+                // Actualizar estado de la partida.
+                if (controller.win()) {
+                    levelWon = true;
+                    console.printWin();
+                }
+                else if (controller.lose()) {
+                    levelLost = true;
+                    console.printLoss();
+                }
+                else {
+                    showTurnInConsole();
                 }
             }
+            else {
+                console.printError(
+                    "El vehiculo no puede salir."
+                );
+            }
+        }
+    }
+}
+
             // En la pausa: "Continuar" vuelve al juego y "Retirarse" al menú principal.
             // Ej: después de retirarse hay que elegir un nivel otra vez.
             else {
