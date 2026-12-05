@@ -67,7 +67,10 @@ enum class MenuOption {
     Level3 = 3,
     Exit = 4,
     Resume = 5,
-    Retire = 6
+    Retire = 6,
+    NextLevel= 7,
+    Restart= 8
+
 };
 
 class MenuPanel : public IRenderable {
