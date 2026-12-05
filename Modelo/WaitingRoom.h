@@ -18,7 +18,7 @@ public:
 
     WaitingRoom(Parking &p, Queue &q): parking(p), queue(q) {}; //como todos los metodos lo necesitan lo pasamos como construtor, si solo algunos los necesitaran lo pasaríamos como referencia a cada método
     void freePassager(Parking& slots);//despacha pasajeros a el bus del mismo color del pasajero
-    void fillBus(Bus& bus);
+    void fillBus(Vehicle& bus);
 
     // Vacía la fila rotatoria (se usa al cargar un nivel nuevo).
     // Ej: al pasar del nivel 1 al 2, la glorieta empieza vacía.

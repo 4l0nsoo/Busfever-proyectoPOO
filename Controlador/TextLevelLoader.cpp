@@ -12,6 +12,9 @@
 // Ej: throw std::runtime_error("Datos de bus invalidos");
 #include <stdexcept>
 
+// Trae la clase Car para la sección CARS.
+#include "Modelo/Car.h"
+
 void TextLevelLoader::load(const std::string& path, Traffic& traffic, Queue& queue) const {
     // Abre el archivo del nivel.
     // Ej: path = "nivel1_facil.txt".
@@ -33,7 +36,8 @@ void TextLevelLoader::load(const std::string& path, Traffic& traffic, Queue& que
         NONE,
         MATRIX,
         PASSENGERS,
-        BUSES
+        BUSES,
+        CARS
     };
 
     // Sección en la que va la lectura (al inicio ninguna).
@@ -59,6 +63,8 @@ void TextLevelLoader::load(const std::string& path, Traffic& traffic, Queue& que
     // Cantidad de buses leídos de verdad.
     // Ej: al final debe ser igual a expectedBuses.
     int loadedBuses = 0;
+    int expectedCars = -1;
+    int loadedCars = 0;
 
     // Lee el archivo línea por línea hasta el final.
     // Ej: getline devuelve false cuando ya no hay más líneas.
@@ -113,6 +119,18 @@ void TextLevelLoader::load(const std::string& path, Traffic& traffic, Queue& que
                 throw std::runtime_error("Cantidad de buses invalida");
             }
             section = Section::BUSES;
+            continue;
+        }
+
+        // Encabezado CARS: lee cuántos autos vienen.
+        // Ej: "CARS 10" -> expectedCars = 10.
+        if (first == "CARS") {
+            // Si el número falta o es negativo, el archivo está mal.
+            // Ej: "CARS" sin número lanza el error.
+            if (!(iss >> expectedCars) || expectedCars < 0) {
+                throw std::runtime_error("Cantidad de autos invalida");
+            }
+            section = Section::CARS;
             continue;
         }
 
@@ -201,12 +219,38 @@ void TextLevelLoader::load(const std::string& path, Traffic& traffic, Queue& que
                 break;
             }
 
+            case Section::CARS: {
+                // Datos del car: id color x y dirección
+                // Ejemplo: "1 1 0 6 arriba" (5 valores, sin capacidad/largo)
+                int id, color, x, y;
+                std::string direction;
+
+                if (!(iss >> id >> color >> x >> y >> direction)) {
+                    throw std::runtime_error("Datos de car invalidos");
+                }
+
+                // Crea un carro, capacidad 16, largo siempre 1
+                Car car(id, color, direction, x, y);
+
+                // Agrega al tablero
+                if (!traffic.addBus(car)) {  // Usa addBus por herencia Vehicle
+                    throw std::runtime_error("No se pudo agregar el car " + std::to_string(id));
+                }
+
+                ++loadedCars;
+                break;
+            }
+
             case Section::NONE:
                 // Línea antes de cualquier encabezado: no se usa.
                 // Ej: texto suelto al principio del archivo.
                 break;
         }
     }
+
+    if (expectedCars < 0 || loadedCars != expectedCars) {
+    throw std::runtime_error("La cantidad de carros no coincide con el nivel");
+}
 
     // Revisa que se leyeran exactamente los grupos de pasajeros anunciados.
     // Ej: si dice "PASAJEROS 42" pero hay 41 líneas, lanza el error.
@@ -220,3 +264,4 @@ void TextLevelLoader::load(const std::string& path, Traffic& traffic, Queue& que
         throw std::runtime_error("La cantidad de buses no coincide con el nivel");
     }
 }
+ 

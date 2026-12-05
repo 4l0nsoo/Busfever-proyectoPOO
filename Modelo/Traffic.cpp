@@ -31,6 +31,7 @@ bool Traffic::inBounds(int x, int y) const {
     return y >= 0 && y < static_cast<int>(grid.size()) &&
            x >= 0 && x < static_cast<int>(grid[y].size());
 }
+ 
 
 Traffic::~Traffic() {
     for (Vehicle* v : buses) delete v;
@@ -60,6 +61,7 @@ bool Traffic::addBus(const Vehicle& bus) {
         int cy = bus.getY() + cellDy * i;
         grid[cy][cx] = bus.getId();
     }
+    buses.push_back(const_cast<Vehicle*>(&bus));
     buses.push_back(bus.clone());
     return true;
 }
@@ -104,8 +106,8 @@ bool Traffic::canExit(const Vehicle& bus) const {
 }
 
 Vehicle* Traffic::getBus(int id) {
-    for (Vehicle* b : buses) {
-        if (b->getId() == id) return b;
+    for (const Vehicle* b : buses) {
+        if (b->getId() == id) return const_cast<Vehicle*>(b);
     }
     return nullptr;
 }

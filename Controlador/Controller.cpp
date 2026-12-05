@@ -55,6 +55,8 @@ bool Controller::processCommand(const std::string& command) {
     }
 
     // Busca el bus en el tráfico.
+    Vehicle* bus = traffic.getBus(id);
+    if (bus == nullptr) {
     Vehicle* vehicle = traffic.getBus(id);
     if (vehicle == nullptr) {
         return false;
@@ -71,11 +73,11 @@ bool Controller::processCommand(const std::string& command) {
     }
 
     // Conserva una copia antes de quitar el bus del tráfico.
-    Bus busLeaving = *bus;
+    Vehicle* busLeaving = bus->clone();
     if (!traffic.removeBus(id)) {
         return false;
     }
-    parking.receiveBus(busLeaving);
+    parking.receiveBus(*busLeaving);
     //llama al abordaje despues de estacionar 
     // Ejecutar embarque de pasajeros hacia los buses estacionados
     waitingRoom.freePassager(parking);

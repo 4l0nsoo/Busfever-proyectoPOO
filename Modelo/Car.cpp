@@ -6,3 +6,7 @@ Car::Car(int id, int color, const std::string& direction, int x, int y)
 int Car::getLength() const {
     return 1;
 }
+
+Vehicle* Car::clone() const {
+    return new Car(*this);
+}

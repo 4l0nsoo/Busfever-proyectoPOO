@@ -7,5 +7,6 @@ public:
     Car(int id, int color, const std::string& direction, int x, int y);
 
     int getLength() const override;
-    Vehicle* clone() const override { return new Car(*this); }
+
+    Vehicle* clone() const override;
 };
