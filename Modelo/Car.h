@@ -8,5 +8,5 @@ public:
 
     int getLength() const override;
 
-    Vehicle* clone() const override;
+    Car* clone() const override;
 };

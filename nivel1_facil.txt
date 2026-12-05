@@ -1,9 +1,9 @@
 # Bus Fever Party - Nivel 1 (Facil, 8x8)
 # Colores: 1=rojo 2=azul 3=amarillo 4=verde 5=rosa
 # Direcciones: arriba, abajo, izquierda, derecha
-# Posicion (x,y) de un bus = su celda inferior izquierda. x crece hacia la derecha, y crece hacia arriba. Origen (0,0) abajo a la izquierda.
-# Largo: 1 casilla = carro (16 pasajeros), 2 = bus mediano (24), 3 = bus grande (40)
-# MATRIZ: id del bus que ocupa cada celda (0 = libre), se imprime como se ve en pantalla (fila de arriba primero)
+# Posicion (x,y) de un vehiculo = su celda inferior izquierda. x crece hacia la derecha, y crece hacia arriba. Origen (0,0) abajo a la izquierda.
+# Tipos: CAR = 1 celda / 16 pasajeros; VAN = 2 celdas / 24 pasajeros; BUS = 3 celdas / 40 pasajeros
+# MATRIZ: id del vehiculo que ocupa cada celda (0 = libre), se imprime como se ve en pantalla (fila de arriba primero)
 
 TABLERO 8 8
 
@@ -62,39 +62,39 @@ PASAJEROS 42
 5 16
 2 24
 
-BUSES 34
-# id color x y direccion largo capacidad
-1 1 0 6 arriba 2 24
-2 5 1 7 arriba 1 16
-3 2 2 7 izquierda 2 24
-4 1 4 5 arriba 3 40
-5 4 5 6 arriba 2 24
-6 3 6 6 arriba 2 24
-7 1 7 7 arriba 1 16
-8 2 1 6 arriba 1 16
-9 4 2 6 izquierda 2 24
-10 2 7 6 arriba 1 16
-11 2 0 5 izquierda 1 16
-12 3 1 5 izquierda 2 24
-13 5 3 5 izquierda 1 16
-14 5 5 5 derecha 3 40
-15 1 0 2 arriba 3 40
-16 4 1 2 abajo 3 40
-17 1 2 3 abajo 2 24
-18 2 3 4 izquierda 3 40
-19 4 6 2 arriba 3 40
-20 3 7 3 abajo 2 24
-21 5 3 2 abajo 2 24
-22 4 4 2 arriba 2 24
-23 5 5 3 arriba 1 16
-24 2 7 1 abajo 2 24
-25 4 2 2 abajo 1 16
-26 2 5 2 abajo 1 16
-27 3 0 1 izquierda 3 40
-28 3 3 1 izquierda 3 40
-29 1 6 1 abajo 1 16
-30 3 0 0 abajo 1 16
-31 1 1 0 abajo 1 16
-32 2 2 0 izquierda 2 24
-33 5 4 0 derecha 3 40
-34 1 7 0 abajo 1 16
+VEHICULOS 34
+# TIPO ID COLOR X Y DIRECCION
+VAN 1 1 0 6 arriba
+CAR 2 5 1 7 arriba
+VAN 3 2 2 7 izquierda
+BUS 4 1 4 5 arriba
+VAN 5 4 5 6 arriba
+VAN 6 3 6 6 arriba
+CAR 7 1 7 7 arriba
+CAR 8 2 1 6 arriba
+VAN 9 4 2 6 izquierda
+CAR 10 2 7 6 arriba
+CAR 11 2 0 5 izquierda
+VAN 12 3 1 5 izquierda
+CAR 13 5 3 5 izquierda
+BUS 14 5 5 5 derecha
+BUS 15 1 0 2 arriba
+BUS 16 4 1 2 abajo
+VAN 17 1 2 3 abajo
+BUS 18 2 3 4 izquierda
+BUS 19 4 6 2 arriba
+VAN 20 3 7 3 abajo
+VAN 21 5 3 2 abajo
+VAN 22 4 4 2 arriba
+CAR 23 5 5 3 arriba
+VAN 24 2 7 1 abajo
+CAR 25 4 2 2 abajo
+CAR 26 2 5 2 abajo
+BUS 27 3 0 1 izquierda
+BUS 28 3 3 1 izquierda
+CAR 29 1 6 1 abajo
+CAR 30 3 0 0 abajo
+CAR 31 1 1 0 abajo
+VAN 32 2 2 0 izquierda
+BUS 33 5 4 0 derecha
+CAR 34 1 7 0 abajo

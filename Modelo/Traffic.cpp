@@ -61,7 +61,6 @@ bool Traffic::addBus(const Vehicle& bus) {
         int cy = bus.getY() + cellDy * i;
         grid[cy][cx] = bus.getId();
     }
-    buses.push_back(const_cast<Vehicle*>(&bus));
     buses.push_back(bus.clone());
     return true;
 }
@@ -83,25 +82,34 @@ bool Traffic::removeBus(int id) {
  
 bool Traffic::canExit(const Vehicle& bus) const {
     int dx, dy;
-    if (!directionStep(bus.getDirection(), dx, dy)) return false;
-    if (!inBounds(bus.getX(), bus.getY())) return false;
+
+    if (!directionStep(bus.getDirection(), dx, dy))
+        return false;
+
+    if (!inBounds(bus.getX(), bus.getY()))
+        return false;
 
     const int length = bus.getLength();
-    if (length <= 0) return false;
+    if (length <= 0)
+        return false;
 
-    // Empieza fuera del extremo del bus que mira hacia su dirección de salida.
     int x = bus.getX();
     int y = bus.getY();
+
+    // Comenzar justo después del extremo delantero.
     if (dx > 0) x += length;
-    if (dx < 0) x -= length;
-    if (dy > 0) y += length;    //Direcciones: arriba, abajo, izquierda, derecha
-    if (dy < 0) y -= length;    //Validacion de camino corregida
+    if (dx < 0) x -= 1;
+    if (dy > 0) y += length;
+    if (dy < 0) y -= 1;
 
     while (inBounds(x, y)) {
-        if (grid[y][x] != 0) return false;
+        if (grid[y][x] != 0)
+            return false;
+
         x += dx;
         y += dy;
     }
+
     return true;
 }
 

@@ -4,7 +4,7 @@
  *
  * @details
  * Contrato que debe cumplir cualquier clase que sepa cargar un nivel: leer la
- * fuente del nivel y llenar el tablero (Traffic) con los buses y la fila
+ * fuente del nivel y llenar el tablero (Traffic) con los vehiculos y la fila
  * estática (Queue) con los pasajeros.
  *
  * -----------------------------------------------------------------------------
@@ -44,7 +44,7 @@ public:
     // Ej: delete loader; llama también al destructor de TextLevelLoader.
     virtual ~ILevelLoader() = default;
 
-    // Llena traffic con los buses y queue con los pasajeros del nivel; lanza excepción si falla.
+    // Llena traffic con los vehiculos y queue con los pasajeros del nivel; lanza excepción si falla.
     // Ej: loader.load("nivel1_facil.txt", traffic, queue);
     virtual void load(const std::string& path, Traffic& traffic, Queue& queue) const = 0;
 };

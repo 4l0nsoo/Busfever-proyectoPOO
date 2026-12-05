@@ -1,53 +1,76 @@
 #include "WaitingRoom.h"
 
+
 void WaitingRoom::freePassager(Parking& slots) {
     size_t i = 0;
+
     while (i < seats.size()) {
-        int color = seats[i].getColor();
+        const int color = seats[i].getColor();
+
         Vehicle* bus = slots.findBus(color);
 
-        if (bus != nullptr) {
-            // Llena este bus con todos los pasajeros compatibles posibles de la sala
-            fillBus(*bus);
+        if (bus == nullptr) {
+            ++i;
+            continue;
+        }
 
-            // Si el bus se llenó por completo, se despacha del parqueadero
-            if (bus->isFull()) {
-                slots.dispatchFullBuses();
-            }
+        // Un vehículo lleno debe abandonar el parqueadero.
+        if (bus->isFull()) {
+            slots.dispatchFullBuses();
+            i = 0;
+            continue;
+        }
 
-            // Entran nuevos pasajeros desde la fila estática a los lugares liberados
+        // Registrar cuántos pasajeros había antes.
+        const int before = getPeopleCount();
+
+        // Intentar embarcar pasajeros del color del vehículo.
+        fillBus(*bus);
+
+        const bool boarded = getPeopleCount() < before;
+
+        // Retirar vehículos que hayan completado su capacidad.
+        if (bus->isFull()) {
+            slots.dispatchFullBuses();
+        }
+
+        if (boarded) {
             fillFromQueue();
-
-            // Como fillBus() pudo haber eliminado o dividido el elemento en seats[i],
-            // reiniciamos el índice en 0 para evaluar desde el inicio sin saltar grupos
             i = 0;
         } else {
-            // No hay ningún bus disponible de este color en el parqueadero, avanzamos al siguiente grupo
-            i++;
+            ++i;
         }
     }
 
-    // Al liberarse espacio en la sala de espera, ingresan nuevos pasajeros desde la fila estática
     fillFromQueue();
 }
 
+
 void WaitingRoom::fillBus(Vehicle& bus) {
     size_t i = 0;
+
     while (i < seats.size() && !bus.isFull()) {
         Passager& p = seats[i];
 
         if (p.getColor() != bus.getColor()) {
-            i++;                                  // otro color: siguiente grupo
+            ++i;
             continue;
         }
 
-        int antes = p.getGroupAmount();           // cuántos había
-        int sobrantes = bus.board(antes);         // sube los que caben
+        const int before = p.getGroupAmount();
+        const int remaining = bus.board(before);
+        const int boarded = before - remaining;
 
-        if (sobrantes == 0) {
-            seats.erase(seats.begin() + i);       // subió completo: sale de la sala
+        if (boarded <= 0) {
+            ++i;
+            continue;
+        }
+
+        if (remaining == 0) {
+            seats.erase(seats.begin() + i);
         } else {
-            p.split(antes - sobrantes);           // subieron esos: en p quedan los sobrantes
+            p.split(boarded);
+            ++i;
         }
     }
 }
