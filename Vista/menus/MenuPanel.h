@@ -69,8 +69,12 @@ enum class MenuOption {
     Resume = 5,
     Retire = 6,
     NextLevel= 7,
-    Restart= 8
+    Restart= 8,
 
+    SinglePlayer,
+    Multiplayer,
+    Leaderboard,
+    SaveScore
 };
 
 class MenuPanel : public IRenderable {

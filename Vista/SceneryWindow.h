@@ -79,11 +79,16 @@ private:
     // Pantallas que puede mostrar la ventana.
     // Ej: empieza en Menu, pasa a Playing al elegir un nivel y a Paused al pausar.
     enum class Screen {
+        Home,
         Menu,
         Playing,
         Paused,
         Won,
-        Lost
+        Lost,
+        Leaderboard,
+        NameEntry,
+        NextPlayer,
+        MultiplayerResults
     };
 
     // Controller que carga los niveles y procesa los comandos.

@@ -2,6 +2,7 @@
 #include <vector>
 #include "Bus.h"
 #include "vehicle.h"
+#include "ScoreManager.h"
 
 class Parking {
 private:
@@ -13,11 +14,18 @@ public:
     ~Parking();
     Parking(const Parking&) = delete; // Evita la copia de objetos Parking
     Parking& operator=(const Parking&) = delete; // Evita la asignación de objetos
-    
+    ScoreManager scoreManager; // NUEVO: gestor de puntuación
+    ScoreManager& getScoreManager() {
+        return scoreManager;
+    }
+    const ScoreManager& getScoreManager() const {
+        return scoreManager;
+    }
+
     void receiveBus( const Vehicle& bus);//recibe lso buses que salen de traffic
     Vehicle* findBus(int color);
     void dispatch(int b);//despacha los buses llenos
-    void dispatchFullBuses(); // NUEVO: despacha todos los buses que ya se llenaron
+    void dispatchFullBuses(ScoreManager& scoreManager, double currentTime); // NUEVO: despacha todos los buses que ya se llenaron
     bool isFull();
 
     // Permite consultar los buses estacionados sin modificarlos (para mostrarlos en la ventana).
