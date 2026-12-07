@@ -71,7 +71,7 @@ LDFLAGS := -L$(ALLEGRO)/lib
 # tu tasks.json. Son las unicas que tu codigo usa (allegro, image, primitives,
 # font y ttf). Tu codigo NO usa audio, por eso NO se enlaza allegro_audio.
 # Si algun dia usas sonido, agrega al final:  -lallegro_audio
-LDLIBS := -lallegro -lallegro_image -lallegro_primitives -lallegro_font -lallegro_ttf
+LDLIBS := -lallegro -lallegro_image -lallegro_primitives -lallegro_font -lallegro_ttf -lwinmm
 
 # ------------------------------------------------------------------------------
 # 3) ARCHIVOS DEL PROYECTO (se detectan SOLOS, no hay que listarlos uno por uno)

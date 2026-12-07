@@ -88,7 +88,11 @@ private:
         Leaderboard,
         NameEntry,
         NextPlayer,
-        MultiplayerResults
+        MultiplayerResults,
+        Loop,
+        Audio,
+        Mute,
+        Effect
     };
 
     // Controller que carga los niveles y procesa los comandos.
