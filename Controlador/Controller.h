@@ -1,9 +1,11 @@
 #pragma once
 #include <string>
+#include <chrono>
 #include "../Modelo/Traffic.h"
 #include "../Modelo/Parking.h"
 #include "../Modelo/WaitingRoom.h"
 #include "../Modelo/Queue.h"
+#include "../Modelo/ScoreManager.h"
 // Interfaz para cargar niveles (el Controller depende de ella, no de una clase concreta).
 // Ej: hoy se usa TextLevelLoader; mañana podría ser un cargador de JSON.
 #include "ILevelLoader.h"
@@ -65,5 +67,7 @@ public:
 
     //parking lleno y ningún pasajero esperando coincide con el color de un bus estacionado
     bool lose() const;
+
+    const ScoreManager& getScoreManager() const; // Retorna el gestor de puntuación del parqueadero
 };
 

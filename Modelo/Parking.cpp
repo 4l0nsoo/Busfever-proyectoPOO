@@ -1,5 +1,6 @@
 #include "Parking.h"
 
+
 Parking::~Parking(){
     clear(); //Se libera los vehiculos que estan a cargo de parking
 }
@@ -8,9 +9,11 @@ void Parking::dispatch(int b) {
     places.erase(places.begin() + b);
 }
 
-void Parking::dispatchFullBuses() {
+void Parking::dispatchFullBuses(ScoreManager& scoreManager,
+    double currentTime) {
     for (int i = static_cast<int>(places.size()) - 1; i >= 0; --i) {
         if (places[i]->isFull()) {
+            scoreManager.score(places[i]->getColor(), currentTime);
             dispatch(i);
         }
     }

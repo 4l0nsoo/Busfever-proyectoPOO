@@ -20,8 +20,8 @@ const float MENU_TOP = 609.0f;
 }
 
 WinMenu::WinMenu() : MenuPanel(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, PANEL_BOTTOM), levelName("") {
-    // Botón verde para avanzar al siguiente nivel.
-    addButton(MenuOption::NextLevel, "Siguiente nivel", "", al_map_rgb(67, 184, 90), al_map_rgb(42, 133, 64),
+    // Boton para guardar el record del jugador en el archivo de puntuaciones.
+    addButton(MenuOption::SaveScore, "Guardar Record", "", al_map_rgb(67, 184, 90), al_map_rgb(42, 133, 64),
               BUTTON_LEFT, NEXT_TOP, BUTTON_RIGHT, NEXT_TOP + BUTTON_HEIGHT);
 
     // Botón naranja para repetir el nivel actual.
@@ -31,6 +31,7 @@ WinMenu::WinMenu() : MenuPanel(PANEL_LEFT, PANEL_TOP, PANEL_RIGHT, PANEL_BOTTOM)
     // Botón gris/azul para volver al menú principal (reutiliza MenuOption::Retire).
     addButton(MenuOption::Retire, "Menú principal", "", al_map_rgb(122, 130, 154), al_map_rgb(84, 90, 112),
               BUTTON_LEFT, MENU_TOP, BUTTON_RIGHT, MENU_TOP + BUTTON_HEIGHT);
+
 }
 
 void WinMenu::setLevelName(const std::string& name) {

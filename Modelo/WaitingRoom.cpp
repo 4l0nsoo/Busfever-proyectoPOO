@@ -1,7 +1,11 @@
 #include "WaitingRoom.h"
 
 
-void WaitingRoom::freePassager(Parking& slots) {
+void WaitingRoom::freePassager(
+    Parking& slots,
+    ScoreManager& scoreManager,
+    double currentTime
+) {
     size_t i = 0;
 
     while (i < seats.size()) {
@@ -16,7 +20,7 @@ void WaitingRoom::freePassager(Parking& slots) {
 
         // Un vehículo lleno debe abandonar el parqueadero.
         if (bus->isFull()) {
-            slots.dispatchFullBuses();
+            slots.dispatchFullBuses(scoreManager, currentTime);
             i = 0;
             continue;
         }
@@ -31,7 +35,7 @@ void WaitingRoom::freePassager(Parking& slots) {
 
         // Retirar vehículos que hayan completado su capacidad.
         if (bus->isFull()) {
-            slots.dispatchFullBuses();
+            slots.dispatchFullBuses(scoreManager, currentTime);
         }
 
         if (boarded) {

@@ -1,6 +1,16 @@
 #include "Controller.h"
 #include <string>
 #include <stdexcept>
+#include <chrono>
+
+
+static double currentGameTime() {
+    using Clock = std::chrono::steady_clock;
+
+    return std::chrono::duration<double>(
+        Clock::now().time_since_epoch()
+    ).count();
+}
 
 void Controller::loadLevel(const std::string& path) {
     // Le pide al cargador que lea el archivo y llene el tablero y la fila estática.
@@ -19,6 +29,8 @@ void Controller::loadLevel(const std::string& path) {
     // Corrección: vacía el parqueadero del nivel anterior.
     // Ej: sin esto, al cargar otro nivel seguían los buses del nivel anterior y se llenaba enseguida.
     parking.clear();
+
+    parking.getScoreManager().reset();
 }
 
 void Controller::loadLevel(Difficulty difficulty) {
@@ -79,7 +91,7 @@ bool Controller::processCommand(const std::string& command) {
     }
 
     // Ejecutar el embarque.
-    waitingRoom.freePassager(parking);
+    waitingRoom.freePassager(parking, parking.getScoreManager(), currentGameTime());
 
     return true;
 }
@@ -91,4 +103,8 @@ bool Controller::win() const {
 bool Controller::lose() const {
     return !win() && parking.isFull() && !waitingRoom.someoneCanBoard();
 
+}
+
+const ScoreManager& Controller::getScoreManager() const {
+    return parking.getScoreManager();
 }

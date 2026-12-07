@@ -3,8 +3,9 @@
 #include "Passager.h"
 #include "Parking.h"
 #include "Queue.h"
+#include "ScoreManager.h"
 
-
+class ScoreManager;
 class WaitingRoom {
 private:
     std::vector<Passager> seats;//el vector de la cantidad maxima de pasajeros a esperar por ser despachados
@@ -17,7 +18,7 @@ public:
     static const int CAPACITY = 120;
 
     WaitingRoom(Parking &p, Queue &q): parking(p), queue(q) {}; //como todos los metodos lo necesitan lo pasamos como construtor, si solo algunos los necesitaran lo pasaríamos como referencia a cada método
-    void freePassager(Parking& slots);//despacha pasajeros a el bus del mismo color del pasajero
+    void freePassager(Parking& slots, ScoreManager& scoreManager, double currentTime);//despacha pasajeros a el bus del mismo color del pasajero
     void fillBus(Vehicle& bus);
 
     // Vacía la fila rotatoria (se usa al cargar un nivel nuevo).
