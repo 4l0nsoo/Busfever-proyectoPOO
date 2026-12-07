@@ -2,15 +2,9 @@
  * @file test_traffic.cpp
  * @brief Pruebas unitarias para la clase Traffic.
  *
- * @details
- * Verifica la inicialización del tablero, validación de dimensiones inválidas,
- * inserción de buses ocupando sus celdas correspondientes en el grid, prevención
- * de solapamientos y desbordes, verificación de salida libre (canExit) y
- * liberación de celdas al eliminar buses (removeBus).
- *
  * -----------------------------------------------------------------------------
- * Compilación y ejecución):
- *   g++ pruebas/test_traffic.cpp Modelo/Bus.cpp Modelo/Traffic.cpp -o pruebas/test_traffic.exe
+ * Compilación y ejecución (desde la raíz del proyecto):
+ *   g++ pruebas/test_traffic.cpp Modelo/Vehicle.cpp Modelo/Bus.cpp Modelo/Traffic.cpp -o pruebas/test_traffic.exe
  *   ./pruebas/test_traffic.exe
  * -----------------------------------------------------------------------------
  */
@@ -21,7 +15,7 @@
 #include "../Modelo/Bus.h"
 #include "../Modelo/Traffic.h"
 
-void testInicializacionTablero() {
+void testInicializacionYReinicioTablero() {
     // Tablero válido de 6x6
     Traffic traffic(6, 6);
     assert(traffic.getBusCount() == 0);
@@ -36,58 +30,79 @@ void testInicializacionTablero() {
         lanzoExcepcion = true;
     }
     assert(lanzoExcepcion == true);
+
+    // Reinicio del tablero con initializeBoard debe limpiar buses clonados y celdas
+    Bus b1(1, 1, "derecha", 0, 0);
+    assert(traffic.addBus(b1) == true);
+    assert(traffic.getBusCount() == 1);
+
+    traffic.initializeBoard(4, 4);
+    assert(traffic.getBusCount() == 0);
+    assert(traffic.getGrid().size() == 4);
+    assert(traffic.getGrid()[0].size() == 4);
+    assert(traffic.getGrid()[0][0] == 0);
 }
 
 void testInsercionYValidaciones() {
     Traffic traffic(6, 6);
 
-    // Bus 1: capacidad 24 (ocupa 2 celdas) en (1, 2) mirando a la "derecha" -> ocupa (1,2) y (2,2)
-    Bus b1(1, 24, 1, "derecha", 1, 2);
+    // Bus 1 en (1, 2) mirando a la "derecha"
+    Bus b1(1, 1, "derecha", 1, 2);
+    const int len = b1.getLength();
     assert(traffic.addBus(b1) == true);
     assert(traffic.getBusCount() == 1);
-    assert(traffic.getGrid()[2][1] == 1);
-    assert(traffic.getGrid()[2][2] == 1);
+    for (int i = 0; i < len; ++i) {
+        assert(traffic.getGrid()[2][1 + i] == 1);
+    }
+
+    // Verificar recuperación polimórfica mediante Vehicle*
+    Vehicle* recuperado = traffic.getBus(1);
+    assert(recuperado != nullptr);
+    assert(recuperado->getId() == 1);
+    assert(recuperado->getDirection() == "derecha");
+    assert(traffic.getBuses().size() == 1);
+    assert(traffic.getBuses()[0]->getId() == 1);
 
     // Error 1: ID duplicado
-    Bus bDuplicado(1, 16, 2, "arriba", 0, 0);
+    Bus bDuplicado(1, 2, "arriba", 0, 0);
     assert(traffic.addBus(bDuplicado) == false);
 
     // Error 2: Cruce con celdas ya ocupadas por Bus 1 en (2,2)
-    Bus bChoca(2, 16, 2, "arriba", 2, 2);
+    Bus bChoca(2, 2, "arriba", 2, 2);
     assert(traffic.addBus(bChoca) == false);
 
-    // Error 3: Bus que se sale del borde del tablero (capacidad 40 = 3 celdas en x=4 -> 4, 5, 6 fuera de rango)
-    Bus bFuera(3, 40, 3, "derecha", 4, 0);
+    // Error 3: Bus que se sale del borde del tablero (inicia en x=5 hacia la derecha con longitud >= 2)
+    Bus bFuera(3, 3, "derecha", 5, 0);
     assert(traffic.addBus(bFuera) == false);
 
     // Error 4: Dirección inválida
-    Bus bDirInvalida(4, 16, 1, "diagonal", 0, 0);
+    Bus bDirInvalida(4, 1, "diagonal", 0, 0);
     assert(traffic.addBus(bDirInvalida) == false);
 }
 
 void testSalidaLibreYRemocion() {
-    Traffic traffic(6, 6);
+    Traffic traffic(8, 8);
 
     // Escenario:
-    // Bus 1 en (1, 1) longitud 2 (ocupa (1,1) y (2,1)) mirando a la "derecha"
-    // Bus 2 en (4, 0) longitud 2 (ocupa (4,0) y (4,1)) mirando "arriba" -> BLOQUEA a Bus 1 en (4,1)
-    Bus b1(1, 24, 1, "derecha", 1, 1);
-    Bus b2(2, 24, 2, "arriba", 4, 0);
+    // Bus 1 en (1, 1) mirando a la "derecha"
+    // Bus 2 en (5, 0) mirando "arriba" -> BLOQUEA a Bus 1 en la fila y=1
+    Bus b1(1, 1, "derecha", 1, 1);
+    Bus b2(2, 2, "arriba", 5, 0);
 
     assert(traffic.addBus(b1) == true);
     assert(traffic.addBus(b2) == true);
 
-    // Bus 1 no puede salir porque Bus 2 está en su camino en (4,1)
+    // Bus 1 no puede salir porque Bus 2 está en su camino en (5,1)
     assert(traffic.canExit(b1) == false);
 
-    // Bus 2 sí tiene el camino libre hacia arriba ((4,2), (4,3), (4,4), (4,5) están en 0)
+    // Bus 2 sí tiene el camino libre hacia arriba
     assert(traffic.canExit(b2) == true);
 
-    // Remover Bus 2 del tablero (simula que salió hacia el parqueadero)
+    // Remover Bus 2 del tablero (libera memoria del Vehicle* y celdas)
     assert(traffic.removeBus(2) == true);
     assert(traffic.getBusCount() == 1);
     assert(traffic.getBus(2) == nullptr);
-    assert(traffic.getGrid()[1][4] == 0); // La celda (4,1) quedó libre
+    assert(traffic.getGrid()[1][5] == 0); // La celda (5,1) quedó libre
 
     // Ahora Bus 1 sí puede salir hacia la derecha
     assert(traffic.canExit(b1) == true);
@@ -96,11 +111,11 @@ void testSalidaLibreYRemocion() {
 int main() {
     std::cout << "=== INICIANDO PRUEBAS UNITARIAS: CLASE TRAFFIC ===\n";
 
-    testInicializacionTablero();
-    std::cout << "  [OK] Inicializacion del tablero y excepcion por dimensiones invalidas.\n";
+    testInicializacionYReinicioTablero();
+    std::cout << "  [OK] Inicializacion, reinicio y excepcion por dimensiones invalidas.\n";
 
     testInsercionYValidaciones();
-    std::cout << "  [OK] Insercion de buses, ocupacion de celdas y control de colisiones.\n";
+    std::cout << "  [OK] Insercion de vehiculos, recuperacion polimorfica y control de colisiones.\n";
 
     testSalidaLibreYRemocion();
     std::cout << "  [OK] Verificacion de salida libre (canExit) y liberacion de celdas (removeBus).\n";
