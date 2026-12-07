@@ -7,9 +7,9 @@
  * pasajeros desde Queue, embarque parcial/completo a los buses compatibles,
  * despacho de buses llenos y reposición automática.
  *
- *-----------------------------------------------------------------------------
- * Compilación y ejecución:
- *   g++ pruebas/test_waitingroom.cpp Modelo/Passager.cpp Modelo/Queue.cpp Modelo/Bus.cpp Modelo/Parking.cpp Modelo/WaitingRoom.cpp -o pruebas/test_waitingroom.exe
+ * -----------------------------------------------------------------------------
+ * Compilación y ejecución (desde la raíz del proyecto):
+ *   g++ pruebas/test_waitingroom.cpp Modelo/Passager.cpp Modelo/Queue.cpp Modelo/Vehicle.cpp Modelo/Bus.cpp Modelo/ScoreManager.cpp Modelo/Parking.cpp Modelo/WaitingRoom.cpp -o pruebas/test_waitingroom.exe
  *   ./pruebas/test_waitingroom.exe
  * -----------------------------------------------------------------------------
  */
@@ -61,30 +61,33 @@ void testEmbarqueParcialYDespachoDeBusLleno() {
     Queue queue;
     WaitingRoom room(parking, queue);
 
-    // 10 Rojos (1), 20 Azules (2), 15 Rojos (1) -> Total: 45 personas
+    Bus busAzul(1, 2, "derecha", 0, 0);
+    const int cap = busAzul.getCapacity();
+    const int sobrantesAzules = 4;
+
+    // 10 Rojos (1), (cap + 4) Azules (2), 15 Rojos (1)
     queue.add(Passager(1, 10));
-    queue.add(Passager(2, 20));
+    queue.add(Passager(2, cap + sobrantesAzules));
     queue.add(Passager(1, 15));
     room.fillFromQueue();
 
     // Sin buses estacionados, nadie puede abordar
     assert(room.someoneCanBoard() == false);
 
-    // Llega un bus Azul (color 2) de capacidad 16
-    Bus busAzul(1, 16, 2, "derecha", 0, 0);
+    // Llega el bus Azul (color 2)
     parking.receiveBus(busAzul);
     assert(room.someoneCanBoard() == true);
 
-    // Despachar pasajeros compatibles
-    room.freePassager(parking);
+    // Despachar pasajeros compatibles con la nueva firma de freePassager
+    room.freePassager(parking, parking.getScoreManager(), 5.0);
 
-    // El bus azul se llenó (16/16) y debió ser despachado del parqueadero
+    // El bus azul se llenó y debió ser despachado del parqueadero
     assert(parking.getBuses().empty() == true);
 
-    // De los 20 azules subieron 16 -> quedan 4 azules + 10 rojos + 15 rojos = 29
-    assert(room.getPeopleCount() == 29);
+    // De los azules subieron 'cap' -> quedan 4 azules + 10 rojos + 15 rojos = 29
+    assert(room.getPeopleCount() == 10 + sobrantesAzules + 15);
     assert(room.getSeats()[1].getColor() == 2);
-    assert(room.getSeats()[1].getGroupAmount() == 4);
+    assert(room.getSeats()[1].getGroupAmount() == sobrantesAzules);
 }
 
 void testEmbarqueCompletoYReposicionDesdeQueue() {
@@ -92,7 +95,10 @@ void testEmbarqueCompletoYReposicionDesdeQueue() {
     Queue queue;
     WaitingRoom room(parking, queue);
 
-    // Se llena la sala al tope (120 rojos) y  20 rojos esperando en Queue
+    Bus busRojo(2, 1, "derecha", 0, 0);
+    const int cap = busRojo.getCapacity();
+
+    // Se llena la sala al tope (120 rojos) y 20 rojos esperando en Queue
     queue.add(Passager(1, 120));
     queue.add(Passager(1, 20));
     room.fillFromQueue();
@@ -100,16 +106,15 @@ void testEmbarqueCompletoYReposicionDesdeQueue() {
     assert(room.getPeopleCount() == 120);
     assert(queue.getPassengers()[0].getGroupAmount() == 20);
 
-    // Llega un bus Rojo (color 1) de capacidad 40
-    Bus busRojo(2, 40, 1, "derecha", 0, 0);
+    // Llega el bus Rojo (color 1)
     parking.receiveBus(busRojo);
 
-    // Al ejecutar freePassager: suben 40 rojos al bus (se llena y se va), y automáticamente entran los 20 rojos que esperaban en Queue
-    room.freePassager(parking);
+    // Suben 'cap' rojos al bus (se llena y se va), y entran los 20 rojos que esperaban en Queue
+    room.freePassager(parking, parking.getScoreManager(), 10.0);
 
-    assert(parking.getBuses().empty() == true); // Bus despachado
-    assert(queue.emptyFila() == true);          // Queue ya se vació
-    assert(room.getPeopleCount() == 100);       // 120 - 40 + 20 = 100 personas
+    assert(parking.getBuses().empty() == true);        // Bus despachado
+    assert(queue.emptyFila() == true);                 // Queue ya se vació
+    assert(room.getPeopleCount() == 120 - cap + 20);   // Reposición automática verificada
 }
 
 int main() {
