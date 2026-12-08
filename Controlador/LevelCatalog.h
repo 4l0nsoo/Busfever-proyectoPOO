@@ -1,11 +1,11 @@
 /**
  * @file LevelCatalog.h
- * @brief Definición de la clase LevelCatalog y del enum Difficulty
+ * @brief Definición de la clase LevelCatalog y del enum class Difficulty.
  *
  * @details
- * Relaciona cada nivel de dificultad (fácil, normal, difícil) con su archivo
- * plano .txt, su número y su nombre. Así el resto del programa pide un nivel por
- * su dificultad y no tiene que conocer los nombres de los archivos.
+ * Relaciona cada nivel de dificultad (Easy, Normal, Hard) con su archivo plano
+ * (.txt), su número identificador y su nombre legible. Permite que el resto
+ * del sistema solicite niveles por dificultad sin acoplarse a rutas fijas.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -15,21 +15,36 @@
  *   LevelCatalog
  *
  * Responsabilidades:
- *  - Decir qué archivo .txt corresponde a cada dificultad.
- *  - Decir el número y el nombre de cada nivel (para mostrarlos).
- *  - Convertir un número (1, 2 o 3) en una dificultad.
+ *   - Obtener la ruta del archivo .txt correspondiente a cada Difficulty.
+ *   - Proveer el nombre legible y el número entero asociado a cada nivel.
+ *   - Convertir un número entero (1, 2 o 3) en un valor válido de Difficulty.
  *
  * Colaboradores:
- *  - Controller:
- *      * Le pregunta la ruta del archivo para cargar el nivel pedido.
- *
- * Principio abierto/cerrado (OCP): para agregar un nivel nuevo solo se agrega
- * una fila a la tabla de niveles; las demás clases no cambian.
+ *   - Controller:
+ *       * Consulta la ruta del archivo correspondiente a la dificultad elegida.
+ *   - Vista (Consola / Interfaz gráfica):
+ *       * Consulta los nombres y números de los niveles disponibles.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

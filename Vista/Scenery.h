@@ -1,34 +1,50 @@
 /**
  * @file Scenery.h
- * @brief Definición de la clase Scenery
+ * @brief Declaración de la clase Scenery.
  *
  * @details
- * Dibuja el fondo del juego con Allegro: la imagen assets/escenario.png con el
- * pasto, el camino de la fila, la glorieta, la franja de parqueo y la zona del
- * tablero. No conoce las reglas del juego: solo carga y dibuja la imagen.
+ * Administra la carga, renderizado y liberación de memoria de la imagen de
+ * fondo principal del juego (assets/escenario.png) en Allegro 5, representando
+ * la capa base sobre la cual se dibujan los pasajeros, vehículos y botones.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   Scenery
+ *   Scenery (implementa IRenderable)
  *
  * Responsabilidades:
- *  - Cargar la imagen de fondo desde un archivo.
- *  - Dibujar la imagen de fondo en la ventana.
- *  - Liberar la imagen al terminar.
+ *   - Cargar desde disco el bitmap del escenario principal (loadBackground()).
+ *   - Dibujar la imagen de fondo en el origen lógico de la ventana (draw()).
+ *   - Liberar de forma segura el bitmap de Allegro al destruirse la instancia.
  *
  * Colaboradores:
- *  - AllegroWindow:
- *      * Crea la ventana sobre la que Scenery dibuja el fondo.
- *  - IRenderable:
- *      * Es la interfaz que implementa, para dibujarse junto con lo demás.
+ *   - IRenderable:
+ *       * Interfaz gráfica que implementa mediante update() y draw().
+ *   - AllegroWindow y SceneryWindow:
+ *       * Proveen el contexto gráfico activo y coordinan el dibujado de la escena.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

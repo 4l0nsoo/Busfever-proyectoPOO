@@ -1,3 +1,28 @@
+/*
+    Proyecto: Bus Fever Party
+    Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+    Universidad del Valle
+
+    Descripción:
+    Implementación de los métodos de la clase Console. Gestiona la impresión
+    formateada del tablero con indicadores direccionales, la salida estándar de
+    mensajes y errores, y la lectura de entrada por teclado tanto bloqueante
+    como no bloqueante mediante conio.h.
+
+    Autores:
+    - Santiago Caicedo Cabrera (202617249) - santiago.caicedo.cabrera@correounivalle.edu.co
+    - Gabriela Castaño Castillo (202617194) - gabriela.castano@correounivalle.edu.co
+    - Luis Felipe Mosquera Machado (202617429) - luis.felipe.mosquera@correounivalle.edu.co
+    - Alonso Javier Diaz Véliz (202616775) - alonso.diaz@correounivalle.edu.co
+    - Jesús Rodrigo Arango Arias (202619236) - arango.jesus@correounivalle.edu.co
+
+    Fecha: 8 de diciembre de 2026
+
+    Este es un proyecto del curso FPOO de la Universidad del Valle,
+    desarrollado con fines académicos. Puede ser utilizado con fines
+    académicos dando los créditos de la autoría.
+*/
+
 #include "Console.h"
 #include <algorithm>
 #include <iomanip>
@@ -14,21 +39,21 @@ void Console::printBoard(const Traffic& traffic) const {
         return;
     }
 
-    const std::vector<Bus>& buses = traffic.getBuses();
+    const std::vector<Vehicle*>& buses = traffic.getBuses();
     int maxBusId = 0;
-    for (const Bus& bus : buses) {
-        maxBusId = std::max(maxBusId, bus.getId());
+    for (const Vehicle* bus : buses) {
+        maxBusId = std::max(maxBusId, bus->getId());
     }
 
     const int cellWidth = std::max(
         3, static_cast<int>(std::to_string(maxBusId).size()) + 1);
     std::vector<char> directionById(maxBusId + 1, '?');
-    for (const Bus& bus : buses) {
-        const std::string direction = bus.getDirection();
-        if (direction == "arriba") directionById[bus.getId()] = '^';
-        else if (direction == "abajo") directionById[bus.getId()] = 'v';
-        else if (direction == "izquierda") directionById[bus.getId()] = '<';
-        else if (direction == "derecha") directionById[bus.getId()] = '>';
+    for (const Vehicle* bus : buses) {
+        const std::string direction = bus->getDirection();
+        if (direction == "arriba") directionById[bus->getId()] = '^';
+        else if (direction == "abajo") directionById[bus->getId()] = 'v';
+        else if (direction == "izquierda") directionById[bus->getId()] = '<';
+        else if (direction == "derecha") directionById[bus->getId()] = '>';
     }
 
     std::cout << "Tablero (ID y direccion; . = espacio libre)" << std::endl;

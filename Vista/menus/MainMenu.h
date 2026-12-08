@@ -1,37 +1,53 @@
 /**
  * @file MainMenu.h
- * @brief Definición de la clase MainMenu
+ * @brief Declaración de la clase MainMenu, derivada de MenuPanel.
  *
  * @details
- * Menú principal que aparece antes de jugar y al retirarse de una partida.
- * Hereda de MenuPanel todo lo común (panel, botones, mouse) y solo agrega sus
- * cuatro botones (Nivel 1, Nivel 2, Nivel 3 y Salir) y su encabezado con el
- * nombre del juego. No carga niveles: eso lo hace el Controller.
+ * Menú de selección de dificultad que se muestra tras elegir el modo de juego.
+ * Hereda de MenuPanel la estructura del panel y sus botones interactivos,
+ * permitiendo elegir entre los niveles 1 (Fácil), 2 (Normal) y 3 (Difícil),
+ * o regresar al menú inicial.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   MainMenu (hereda de MenuPanel)
+ *   MainMenu (hereda públicamente de MenuPanel)
  *
  * Responsabilidades:
- *  - Crear los botones de los tres niveles y el de salir.
- *  - Dibujar el nombre del juego y la instrucción "Elige un nivel".
- *  - Mostrar al pie los atajos de teclado.
+ *   - Construir los botones correspondientes a los tres niveles de dificultad y salida.
+ *   - Dibujar el título del juego, subtítulo e instrucción de selección (drawHeader()).
+ *   - Mostrar los atajos de teclado disponibles en el pie del panel (drawFooter()).
  *
  * Colaboradores:
- *  - MenuPanel:
- *      * Clase base de la que hereda el panel, los botones y el mouse.
- *  - LevelCatalog:
- *      * Le da el nombre de cada dificultad para los botones.
- *  - SceneryWindow:
- *      * Le pregunta qué opción se eligió.
+ *   - MenuPanel:
+ *       * Clase base de la cual hereda el panel, las fuentes y la detección de botones.
+ *   - LevelCatalog:
+ *       * Provee los nombres descriptivos de cada dificultad para etiquetar los botones.
+ *   - SceneryWindow:
+ *       * Consulta la dificultad seleccionada y solicita al Controller la carga del nivel.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

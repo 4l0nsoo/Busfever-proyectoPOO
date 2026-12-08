@@ -1,3 +1,28 @@
+/*
+    Proyecto: Bus Fever Party
+    Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+    Universidad del Valle
+
+    Descripción:
+    Implementación de los métodos de la clase BoardRenderer. Contiene la lógica
+    de cálculo de escala de celdas, conversión de direcciones a ángulos en
+    radianes, dibujo de la cuadrícula y sprites rotados de vehículos, detección
+    de selección por mouse (vehicleAt) y cálculo de geometría (vehiclePose).
+
+    Autores:
+    - Santiago Caicedo Cabrera (202617249) - santiago.caicedo.cabrera@correounivalle.edu.co
+    - Gabriela Castaño Castillo (202617194) - gabriela.castano@correounivalle.edu.co
+    - Luis Felipe Mosquera Machado (202617429) - luis.felipe.mosquera@correounivalle.edu.co
+    - Alonso Javier Diaz Véliz (202616775) - alonso.diaz@correounivalle.edu.co
+    - Jesús Rodrigo Arango Arias (202619236) - arango.jesus@correounivalle.edu.co
+
+    Fecha: 8 de diciembre de 2026
+
+    Este es un proyecto del curso FPOO de la Universidad del Valle,
+    desarrollado con fines académicos. Puede ser utilizado con fines
+    académicos dando los créditos de la autoría.
+*/
+
 #include "BoardRenderer.h"
 #include "SceneLayout.h"
 
@@ -133,7 +158,8 @@ void BoardRenderer::draw() const {
 
     // Dibuja cada bus del tablero.
     // Ej: 34 buses en el nivel fácil.
-    for (const Bus& bus : traffic.getBuses()) {
+    for (const Vehicle* busPtr : traffic.getBuses()) {
+        const Vehicle& bus = *busPtr;
         // Largo del bus en celdas.
         // Ej: 1 carro, 2 bus mediano, 3 bus grande.
         const int length = bus.getLength();
@@ -191,4 +217,89 @@ void BoardRenderer::draw() const {
                                       centerX, centerY, scale, scale,
                                       directionAngle(direction), 0);
     }
+}
+
+// Retorna el id del bus que está en la celda donde se hizo clic (0 si no hay bus).
+int BoardRenderer::vehicleAt(float mouseX, float mouseY) const {
+    const auto& grid = traffic.getGrid();
+
+    if (grid.empty() || grid.front().empty()) {
+        return 0;
+    }
+
+    const int rows = static_cast<int>(grid.size());
+    const int columns = static_cast<int>(grid.front().size());
+
+    const float cell = computeCellSize();
+
+    if (cell <= 0.0f) {
+        return 0;
+    }
+
+    // Misma posición que utiliza draw().
+    const float originX =
+        SceneLayout::BOARD_X +
+        (SceneLayout::BOARD_WIDTH - columns * cell) / 2.0f;
+
+    const float originY =
+        SceneLayout::BOARD_Y +
+        (SceneLayout::BOARD_HEIGHT - rows * cell) / 2.0f;
+
+    // Comprobar que el clic esté dentro del tablero.
+    if (mouseX < originX || mouseY < originY ||
+        mouseX >= originX + columns * cell ||
+        mouseY >= originY + rows * cell) {
+        return 0;
+    }
+
+    // Coordenadas de la celda seleccionada.
+    const int column = static_cast<int>((mouseX - originX) / cell);
+    const int screenRow = static_cast<int>((mouseY - originY) / cell);
+
+    // La pantalla crece hacia abajo;
+    // el modelo crece hacia arriba.
+    const int modelRow = rows - 1 - screenRow;
+
+    // El grid ya guarda el ID del vehículo.
+    return grid[modelRow][column];
+}
+
+// Calcula dónde se ve dibujado un bus (misma geometría que draw()).
+bool BoardRenderer::vehiclePose(int id, float& x, float& y, float& angle, float& scale) const {
+    const float cell = computeCellSize();
+    const std::vector<std::vector<int>>& grid = traffic.getGrid();
+
+    if (cell <= 0.0f) {
+        return false;
+    }
+
+    const int columns = static_cast<int>(grid.front().size());
+    const int rows = static_cast<int>(grid.size());
+
+    const float originX = SceneLayout::BOARD_X + (SceneLayout::BOARD_WIDTH - columns * cell) / 2.0f;
+    const float originY = SceneLayout::BOARD_Y + (SceneLayout::BOARD_HEIGHT - rows * cell) / 2.0f;
+
+    for (const Vehicle* bus : traffic.getBuses()) {
+        if (bus->getId() != id) {
+            continue;
+        }
+
+        const int length = bus->getLength();
+        const std::string direction = bus->getDirection();
+        const bool horizontal = (direction == "izquierda" || direction == "derecha");
+
+        const int topRow = horizontal ? (rows - 1 - bus->getY())
+                                      : (rows - 1 - (bus->getY() + length - 1));
+
+        const float width = (horizontal ? length : 1) * cell;
+        const float height = (horizontal ? 1 : length) * cell;
+
+        x = originX + bus->getX() * cell + width / 2.0f;
+        y = originY + topRow * cell + height / 2.0f;
+        angle = directionAngle(direction);
+        scale = cell / SPRITE_CELL * VEHICLE_FILL;
+        return true;
+    }
+
+    return false;
 }

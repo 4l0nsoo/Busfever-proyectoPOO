@@ -1,22 +1,13 @@
 /**
  * @file SceneryWindow.h
- * @brief Definición de la clase SceneryWindow
+ * @brief Declaración de la clase SceneryWindow.
  *
  * @details
- * Abre la ventana gráfica de Allegro y la mantiene conectada con la consola:
- * la solución del juego es la de consola (el Controller procesa los IDs que se
- * escriben ahí) y la ventana REFLEJA esa misma partida con gráficos. Por eso
- * hay un solo modelo y un solo Controller para las dos.
- *
- * Pantallas de la ventana: el menú principal (elegir Nivel 1, 2 o 3, o Salir),
- * el juego (fondo, personas caminando, buses del tablero y buses estacionados)
- * y la pausa.
- *
- * Controles:
- *  - Menú: clic en un botón, teclas 1, 2, 3 en la ventana, o escribir 1, 2, 3 en la consola.
- *  - Juego: escribir en la consola el ID de un bus (como siempre); 'salir' vuelve al menú.
- *    Botón de pausa, ESC o P abren el menú de pausa.
- *  - Pausa: "Continuar" (o ESC / P) vuelve a la partida; "Retirarse" vuelve al menú principal.
+ * Coordina la ventana gráfica principal de Allegro 5 y su sincronización
+ * bidireccional con la consola. Gestiona el ciclo de eventos, el flujo entre
+ * pantallas (inicio, selección de dificultad, juego activo, pausa, victoria,
+ * derrota, clasificación y modo multijugador por turnos), el audio ambiental y
+ * los renderizadores visuales del tablero, parqueadero y pasajeros.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -26,34 +17,44 @@
  *   SceneryWindow
  *
  * Responsabilidades:
- *  - Abrir la ventana y cargar el fondo, los sprites y las fuentes.
- *  - Mostrar el menú y atender sus clics y teclas.
- *  - Pedir al Controller que cargue el nivel elegido (en la ventana o en la consola).
- *  - Leer los comandos de la consola sin detener la ventana y pasárselos al Controller.
- *  - Mostrar en la consola el tablero y los mensajes, igual que el juego de consola.
- *  - Cambiar entre las pantallas de menú, juego y pausa.
+ *   - Inicializar la ventana gráfica, los recursos visuales (sprites, escenario, fuentes) y el audio.
+ *   - Ejecutar el bucle principal de eventos de Allegro (ratón, teclado y temporizador a 60 FPS).
+ *   - Sincronizar los comandos de la consola con las interacciones gráficas de la ventana.
+ *   - Administrar las transiciones entre pantallas y los modos un jugador y multijugador.
+ *   - Delegar el envío de comandos y carga de niveles al Controller.
  *
  * Colaboradores:
- *  - AllegroWindow:
- *      * Inicia Allegro, crea la ventana y entrega los eventos.
- *  - Controller, LevelCatalog:
- *      * Cargan el nivel y procesan los comandos (la solución del juego).
- *  - Console:
- *      * Imprime la partida y lee los comandos escritos.
- *  - MainMenu, PauseMenu, PauseButton, Scenery, PassengerRenderer, BoardRenderer,
- *    ParkingRenderer (IRenderable):
- *      * Dibujan los menús, el fondo, las personas, el tablero y el parqueadero.
- *  - SpriteBank:
- *      * Carga los sprites que usan los renderers.
- *  - Traffic, Queue, WaitingRoom, Parking:
- *      * Estado del juego que se dibuja (solo lectura).
- *  - main (Vista/main.cpp):
- *      * Crea un SceneryWindow y llama a run().
+ *   - AllegroWindow:
+ *       * Gestiona la ventana nativa, la escala lógica y la cola de eventos de Allegro 5.
+ *   - Controller y LevelCatalog:
+ *       * Ejecutan las reglas del juego, cargan los niveles y procesan movimientos.
+ *   - Console:
+ *       * Permite jugar simultáneamente desde la terminal mediante lectura no bloqueante.
+ *   - Scenery, BoardRenderer, PassengerRenderer, ParkingRenderer, PauseButton, MuteButton y Menús:
+ *       * Componentes IRenderable que actualizan y dibujan cada capa visual según la pantalla activa.
+ *   - SpriteBank, LoopingSound, SoundEffect y Leaderboard:
+ *       * Proveen los recursos gráficos, pistas de sonido y persistencia de puntajes.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once
@@ -79,9 +80,20 @@ private:
     // Pantallas que puede mostrar la ventana.
     // Ej: empieza en Menu, pasa a Playing al elegir un nivel y a Paused al pausar.
     enum class Screen {
+        Home,
         Menu,
         Playing,
-        Paused
+        Paused,
+        Won,
+        Lost,
+        Leaderboard,
+        NameEntry,
+        NextPlayer,
+        MultiplayerResults,
+        Loop,
+        Audio,
+        Mute,
+        Effect
     };
 
     // Controller que carga los niveles y procesa los comandos.
@@ -124,6 +136,8 @@ private:
     // Ej: "C:/Windows/Fonts/arialbd.ttf".
     std::string fontPath;
 
+
+    Difficulty currentDifficulty = Difficulty::Easy;
     // Pide al Controller cargar el nivel y actualiza el título; retorna false si falla.
     // Ej: loadLevel(window, Difficulty::Hard) carga nivel3_dificil.txt.
     bool loadLevel(AllegroWindow& window, Difficulty difficulty);

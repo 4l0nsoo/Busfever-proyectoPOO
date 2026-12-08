@@ -1,35 +1,51 @@
 /**
  * @file PauseMenu.h
- * @brief Definición de la clase PauseMenu
+ * @brief Declaración de la clase PauseMenu, derivada de MenuPanel.
  *
  * @details
- * Menú que aparece al pausar la partida. Hereda de MenuPanel todo lo común
- * (panel, botones, mouse) y solo agrega dos botones: "Continuar" (vuelve a la
- * partida) y "Retirarse" (abandona la partida y vuelve al menú principal), y su
- * encabezado con la palabra "Pausa" y el nivel que se está jugando.
+ * Menú emergente que suspende temporalmente la partida en curso cuando el
+ * jugador presiona el botón de pausa o las teclas ESC/P. Hereda de MenuPanel
+ * y proporciona las opciones para reanudar el juego ("Continuar") o abandonar
+ * la partida actual ("Retirarse").
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   PauseMenu (hereda de MenuPanel)
+ *   PauseMenu (hereda públicamente de MenuPanel)
  *
  * Responsabilidades:
- *  - Crear los botones "Continuar" y "Retirarse".
- *  - Guardar y mostrar el nombre del nivel que se está jugando.
- *  - Dibujar el encabezado "Pausa" y la ayuda de teclado.
+ *   - Configurar los botones de acción "Continuar" y "Retirarse".
+ *   - Almacenar el nombre del nivel activo para mostrarlo en el encabezado (setLevelName()).
+ *   - Renderizar el título de pausa, el nivel actual y los atajos de teclado (drawHeader() / drawFooter()).
  *
  * Colaboradores:
- *  - MenuPanel:
- *      * Clase base de la que hereda el panel, los botones y el mouse.
- *  - SceneryWindow:
- *      * Lo muestra al pausar y le pregunta qué opción se eligió.
+ *   - MenuPanel:
+ *       * Clase base de la cual hereda el panel superpuesto, fuentes y botones.
+ *   - SceneryWindow:
+ *       * Muestra este menú al pausar la partida y procesa la decisión del jugador.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

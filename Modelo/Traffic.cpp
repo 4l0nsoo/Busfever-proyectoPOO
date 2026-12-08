@@ -1,3 +1,27 @@
+/*
+    Proyecto: Bus Fever Party
+    Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+    Universidad del Valle
+
+    Descripción:
+    Implementación de los métodos de la clase Traffic. Contiene la lógica para
+    inicializar la matriz del tablero, validar direcciones y límites, ubicar y
+    remover vehículos gestionando su memoria dinámica, y verificar rutas libres
+    de salida mediante canExit().
+
+    Autores:
+    - Santiago Caicedo Cabrera (202617249) - santiago.caicedo.cabrera@correounivalle.edu.co
+    - Gabriela Castaño Castillo (202617194) - gabriela.castano@correounivalle.edu.co
+    - Luis Felipe Mosquera Machado (202617429) - luis.felipe.mosquera@correounivalle.edu.co
+    - Alonso Javier Diaz Véliz (202616775) - alonso.diaz@correounivalle.edu.co
+    - Jesús Rodrigo Arango Arias (202619236) - arango.jesus@correounivalle.edu.co
+
+    Fecha: 8 de diciembre de 2026
+
+    Este es un proyecto del curso FPOO de la Universidad del Valle,
+    desarrollado con fines académicos. Puede ser utilizado con fines
+    académicos dando los créditos de la autoría.
+*/
 #include "Traffic.h"
 #include <stdexcept>
 
@@ -13,6 +37,7 @@ void Traffic::initializeBoard(int width, int height) {
     }
 
     grid.assign(height, std::vector<int>(width, 0));
+    for (Vehicle* v : buses) delete v;
     buses.clear();
 }
 
@@ -31,12 +56,17 @@ bool Traffic::inBounds(int x, int y) const {
            x >= 0 && x < static_cast<int>(grid[y].size());
 }
  
-bool Traffic::addBus(const Bus& bus) {
+
+Traffic::~Traffic() {
+    for (Vehicle* v : buses) delete v;
+}
+
+bool Traffic::addBus(const Vehicle& bus) {
     int dx, dy;
     if (bus.getId() <= 0 || !directionStep(bus.getDirection(), dx, dy)) return false;
 
-    for (const Bus& current : buses) {
-        if (current.getId() == bus.getId()) return false;
+    for (const Vehicle* current : buses) {
+        if (current->getId() == bus.getId()) return false;
     }
  
     // Las coordenadas del nivel son la esquina inferior izquierda; las celdas crecen en x o y.
@@ -55,17 +85,18 @@ bool Traffic::addBus(const Bus& bus) {
         int cy = bus.getY() + cellDy * i;
         grid[cy][cx] = bus.getId();
     }
-    buses.push_back(bus);
+    buses.push_back(bus.clone());
     return true;
 }
  
 bool Traffic::removeBus(int id) {
     for (size_t i = 0; i < buses.size(); i++) {
-        if (buses[i].getId() == id) {
+        if (buses[i]->getId() == id) {
             // Liberar las celdas del grid que tenían este id.
             for (auto& row : grid)
                 for (int& cell : row)
                     if (cell == id) cell = 0;
+            delete buses[i];        
             buses.erase(buses.begin() + i);
             return true;
         }
@@ -73,38 +104,47 @@ bool Traffic::removeBus(int id) {
     return false;
 }
  
-bool Traffic::canExit(const Bus& bus) const {
+bool Traffic::canExit(const Vehicle& bus) const {
     int dx, dy;
-    if (!directionStep(bus.getDirection(), dx, dy)) return false;
-    if (!inBounds(bus.getX(), bus.getY())) return false;
+
+    if (!directionStep(bus.getDirection(), dx, dy))
+        return false;
+
+    if (!inBounds(bus.getX(), bus.getY()))
+        return false;
 
     const int length = bus.getLength();
-    if (length <= 0) return false;
+    if (length <= 0)
+        return false;
 
-    // Empieza fuera del extremo del bus que mira hacia su dirección de salida.
     int x = bus.getX();
     int y = bus.getY();
+
+    // Comenzar justo después del extremo delantero.
     if (dx > 0) x += length;
-    if (dx < 0) x -= length;
-    if (dy > 0) y += length;    //Direcciones: arriba, abajo, izquierda, derecha
-    if (dy < 0) y -= length;    //Validacion de camino corregida
+    if (dx < 0) x -= 1;
+    if (dy > 0) y += length;
+    if (dy < 0) y -= 1;
 
     while (inBounds(x, y)) {
-        if (grid[y][x] != 0) return false;
+        if (grid[y][x] != 0)
+            return false;
+
         x += dx;
         y += dy;
     }
+
     return true;
 }
 
-Bus* Traffic::getBus(int id) {
-    for (Bus& b : buses) {
-        if (b.getId() == id) return &b;
+Vehicle* Traffic::getBus(int id) {
+    for (const Vehicle* b : buses) {
+        if (b->getId() == id) return const_cast<Vehicle*>(b);
     }
     return nullptr;
 }
 
-const std::vector<Bus>& Traffic::getBuses() const {
+const std::vector<Vehicle*>& Traffic::getBuses() const {
     return buses;
 }
  

@@ -1,11 +1,11 @@
 /**
  * @file Animation.h
- * @brief Definición de la clase Animation
+ * @brief Declaración de la clase Animation.
  *
  * @details
- * Lleva la cuenta de qué cuadro (frame) de una animación toca mostrar según el
- * tiempo que ha pasado. No dibuja nada: solo dice el número del cuadro. Así la
- * misma clase sirve para las personas caminando y para los buses.
+ * Controla el ciclo temporal de cuadros (frames) de las animaciones visuales
+ * del juego Bus Fever Party sin acoplarse al renderizado directo. Acumula el
+ * tiempo transcurrido y calcula de forma cíclica el índice del cuadro actual.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -15,20 +15,36 @@
  *   Animation
  *
  * Responsabilidades:
- *  - Guardar cuántos cuadros tiene la animación y cuánto dura cada uno.
- *  - Acumular el tiempo y avanzar al siguiente cuadro (volviendo al primero al final).
- *  - Decir cuál es el cuadro actual.
+ *   - Almacenar la cantidad total de cuadros (frameCount) y la duración de cada cuadro.
+ *   - Acumular el tiempo transcurrido mediante update() y avanzar cíclicamente de cuadro.
+ *   - Proveer el índice del cuadro activo (getFrame()) y el total de cuadros (getFrameCount()).
  *
  * Colaboradores:
- *  - PassengerRenderer:
- *      * Usa una Animation de 4 cuadros para las personas caminando.
- *  - BoardRenderer:
- *      * Usa una Animation de 2 cuadros para los buses.
+ *   - PassengerRenderer:
+ *       * Utiliza instancias de Animation para animar el desplazamiento de los pasajeros.
+ *   - BoardRenderer:
+ *       * Utiliza instancias de Animation para animar los vehículos en el tablero.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

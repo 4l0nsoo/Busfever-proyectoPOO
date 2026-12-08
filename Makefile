@@ -6,7 +6,7 @@
 #   mingw32-make run      -> compila y ejecuta el juego
 #   mingw32-make clean    -> borra la carpeta build y main.exe (compilacion limpia)
 #   mingw32-make info     -> muestra que archivos .cpp encontro el Makefile
-#   mingw32-make check    -> muestra que hay en C:/allegro5/lib (para depurar)
+#   mingw32-make check    -> muestra librerias del entorno seleccionado
 # (Si en tu PC el comando "make" funciona, puedes usar "make" en vez de "mingw32-make")
 # ==============================================================================
 
@@ -15,15 +15,38 @@
 SHELL := cmd
 
 # ------------------------------------------------------------------------------
-# 1) RUTAS DE TUS HERRAMIENTAS (cambialas aqui si instalas algo en otro lugar)
+# 1) ENTORNO DE COMPILACION
 # ------------------------------------------------------------------------------
-# Carpeta bin de MinGW. Es la MISMA que usa tu .vscode/tasks.json.
-# Usar la ruta completa evita que make use por error otro g++ instalado en el PC
-# (por ejemplo el de MSYS2), cuyas librerias NO son compatibles con tu Allegro.
-MINGW_BIN := C:/mingw64/bin
+# Deteccion automatica entre MSYS2 UCRT64 y MinGW independiente.
+# Se puede elegir manualmente con:
+#   make TOOLCHAIN=ucrt64
+#   make TOOLCHAIN=mingw
+TOOLCHAIN ?= auto
 
-# Carpeta donde instalaste Allegro (debe tener las subcarpetas include y lib).
-ALLEGRO := C:/allegro5
+ifeq ($(TOOLCHAIN),auto)
+    ifneq ($(wildcard C:/msys64/ucrt64/bin/g++.exe),)
+        ifneq ($(wildcard C:/msys64/ucrt64/include/allegro5/allegro.h),)
+            TOOLCHAIN := ucrt64
+        endif
+    endif
+    ifeq ($(TOOLCHAIN),auto)
+        ifneq ($(wildcard C:/mingw64/bin/g++.exe),)
+            ifneq ($(wildcard C:/allegro5/include/allegro5/allegro.h),)
+                TOOLCHAIN := mingw
+            endif
+        endif
+    endif
+endif
+
+ifeq ($(TOOLCHAIN),ucrt64)
+    MINGW_BIN := C:/msys64/ucrt64/bin
+    ALLEGRO := C:/msys64/ucrt64
+else ifeq ($(TOOLCHAIN),mingw)
+    MINGW_BIN := C:/mingw64/bin
+    ALLEGRO := C:/allegro5
+else
+    $(error No se encontro MSYS2 UCRT64 o MinGW con Allegro. Comprueba las instalaciones)
+endif
 
 # ------------------------------------------------------------------------------
 # 2) OPCIONES DEL COMPILADOR Y DEL ENLAZADOR
@@ -48,7 +71,7 @@ LDFLAGS := -L$(ALLEGRO)/lib
 # tu tasks.json. Son las unicas que tu codigo usa (allegro, image, primitives,
 # font y ttf). Tu codigo NO usa audio, por eso NO se enlaza allegro_audio.
 # Si algun dia usas sonido, agrega al final:  -lallegro_audio
-LDLIBS := -lallegro -lallegro_image -lallegro_primitives -lallegro_font -lallegro_ttf
+LDLIBS := -lallegro -lallegro_image -lallegro_primitives -lallegro_font -lallegro_ttf -lwinmm
 
 # ------------------------------------------------------------------------------
 # 3) ARCHIVOS DEL PROYECTO (se detectan SOLOS, no hay que listarlos uno por uno)
@@ -56,8 +79,8 @@ LDLIBS := -lallegro -lallegro_image -lallegro_primitives -lallegro_font -lallegr
 # Nombre del ejecutable final.
 TARGET := main.exe
 
-# Carpeta donde se guardan los .o (archivos intermedios). Se crea sola.
-OBJ_DIR := build
+# Objetos separados por entorno: evita mezclar binarios incompatibles.
+OBJ_DIR := build/$(TOOLCHAIN)
 
 # Carpetas que contienen codigo (.cpp). >>> SI CREAS UNA CARPETA NUEVA CON CLASES,
 # AGREGALA AQUI <<<. Ejemplo: SRC_DIRS := Modelo Controlador Vista Vista/menus Utils
@@ -110,7 +133,9 @@ clean:
 
 # Muestra los .cpp detectados, para comprobar que tu clase nueva fue incluida.
 info:
+	@echo Entorno: $(TOOLCHAIN)
 	@echo Compilador: $(CXX)
+	@echo Allegro: $(ALLEGRO)
 	@echo Archivos .cpp detectados:
 	@for %%f in ($(subst /,\,$(SRCS))) do @echo    %%f
 

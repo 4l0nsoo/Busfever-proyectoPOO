@@ -1,53 +1,103 @@
+/*
+    Proyecto: Bus Fever Party
+    Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+    Universidad del Valle
+
+    Descripción:
+    Implementación de los métodos de la clase WaitingRoom. Gestiona la
+    transferencia de pasajeros desde la fila estática hasta el tope de 120
+    personas, el embarque parcial o completo hacia vehículos compatibles,
+    el despacho automático de vehículos llenos y la verificación de estado.
+
+    Autores:
+    - Santiago Caicedo Cabrera (202617249) - santiago.caicedo.cabrera@correounivalle.edu.co
+    - Gabriela Castaño Castillo (202617194) - gabriela.castano@correounivalle.edu.co
+    - Luis Felipe Mosquera Machado (202617429) - luis.felipe.mosquera@correounivalle.edu.co
+    - Alonso Javier Diaz Véliz (202616775) - alonso.diaz@correounivalle.edu.co
+    - Jesús Rodrigo Arango Arias (202619236) - arango.jesus@correounivalle.edu.co
+
+    Fecha: 8 de diciembre de 2026
+
+    Este es un proyecto del curso FPOO de la Universidad del Valle,
+    desarrollado con fines académicos. Puede ser utilizado con fines
+    académicos dando los créditos de la autoría.
+*/
 #include "WaitingRoom.h"
 
-void WaitingRoom::freePassager(Parking& slots) {
+void WaitingRoom::freePassager(
+    Parking& slots,
+    ScoreManager& scoreManager,
+    double currentTime
+) {
     size_t i = 0;
+
     while (i < seats.size()) {
-        int color = seats[i].getColor();
-        Bus* bus = slots.findBus(color);
+        const int color = seats[i].getColor();
 
-        if (bus != nullptr) {
-            // Llena este bus con todos los pasajeros compatibles posibles de la sala
-            fillBus(*bus);
+        Vehicle* bus = slots.findBus(color);
 
-            // Si el bus se llenó por completo, se despacha del parqueadero
-            if (bus->isFull()) {
-                slots.dispatchFullBuses();
-            }
+        if (bus == nullptr) {
+            ++i;
+            continue;
+        }
 
-            // Entran nuevos pasajeros desde la fila estática a los lugares liberados
+        // Un vehículo lleno debe abandonar el parqueadero.
+        if (bus->isFull()) {
+            slots.dispatchFullBuses(scoreManager, currentTime);
+            i = 0;
+            continue;
+        }
+
+        // Registrar cuántos pasajeros había antes.
+        const int before = getPeopleCount();
+
+        // Intentar embarcar pasajeros del color del vehículo.
+        fillBus(*bus);
+
+        const bool boarded = getPeopleCount() < before;
+
+        // Retirar vehículos que hayan completado su capacidad.
+        if (bus->isFull()) {
+            slots.dispatchFullBuses(scoreManager, currentTime);
+        }
+
+        if (boarded) {
             fillFromQueue();
-
-            // Como fillBus() pudo haber eliminado o dividido el elemento en seats[i],
-            // reiniciamos el índice en 0 para evaluar desde el inicio sin saltar grupos
             i = 0;
         } else {
-            // No hay ningún bus disponible de este color en el parqueadero, avanzamos al siguiente grupo
-            i++;
+            ++i;
         }
     }
 
-    // Al liberarse espacio en la sala de espera, ingresan nuevos pasajeros desde la fila estática
     fillFromQueue();
 }
 
-void WaitingRoom::fillBus(Bus& bus) {
+
+void WaitingRoom::fillBus(Vehicle& bus) {
     size_t i = 0;
+
     while (i < seats.size() && !bus.isFull()) {
         Passager& p = seats[i];
 
         if (p.getColor() != bus.getColor()) {
-            i++;                                  // otro color: siguiente grupo
+            ++i;
             continue;
         }
 
-        int antes = p.getGroupAmount();           // cuántos había
-        int sobrantes = bus.board(antes);         // sube los que caben
+        const int before = p.getGroupAmount();
+        const int remaining = bus.board(before);
+        const int boarded = before - remaining;
 
-        if (sobrantes == 0) {
-            seats.erase(seats.begin() + i);       // subió completo: sale de la sala
+        if (boarded <= 0) {
+            ++i;
+            continue;
+        }
+
+        if (remaining == 0) {
+            seats.erase(seats.begin() + i);
         } else {
-            p.split(antes - sobrantes);           // subieron esos: en p quedan los sobrantes
+            p.split(boarded);
+            ++i;
         }
     }
 }

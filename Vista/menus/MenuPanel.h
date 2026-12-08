@@ -1,13 +1,13 @@
 /**
  * @file MenuPanel.h
- * @brief Definición de la clase base MenuPanel y del enum MenuOption
+ * @brief Declaración de la clase base abstracta MenuPanel y del enumerado MenuOption.
  *
  * @details
- * Clase base de todos los menús del juego (el menú principal y el menú de
- * pausa). Sabe dibujar la capa oscura, el panel blanco y los botones con
- * relieve, iluminar el botón que está debajo del mouse y decir qué botón se
- * presionó. Cada menú hijo solo agrega sus botones y dibuja su encabezado
- * (título y textos), así no se repite el código (regla DRY).
+ * Define la estructura común y reutilizable para todos los menús gráficos del
+ * juego en Allegro 5 (principio DRY). Gestiona el fondo oscurecido, el panel
+ * contenedor redondeado, la carga y liberación de fuentes tipográficas, el
+ * renderizado de botones con relieve, la animación de resaltado al pasar el
+ * cursor y la detección de opciones seleccionadas.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -17,27 +17,42 @@
  *   MenuPanel (clase base abstracta, implementa IRenderable)
  *
  * Responsabilidades:
- *  - Guardar el rectángulo del panel y la lista de botones.
- *  - Cargar y liberar las fuentes de los textos.
- *  - Dibujar la capa oscura, el panel y los botones.
- *  - Iluminar el botón señalado por el mouse y decir qué opción hay en un punto.
- *  - Obligar a cada hijo a dibujar su encabezado (método virtual puro drawHeader).
+ *   - Almacenar las dimensiones del panel y la colección de botones interactivos (addButton()).
+ *   - Cargar y liberar las fuentes tipográficas de títulos, botones y detalles (loadFonts()).
+ *   - Detectar la opción ubicada bajo el puntero del ratón (setMousePosition() / optionAt()).
+ *   - Renderizar el fondo atenuado, el panel, los botones y delegar encabezado/pie (draw()).
+ *   - Definir la interfaz polimórfica drawHeader() para que cada subclase dibuje su contenido.
  *
  * Colaboradores:
- *  - MainMenu, PauseMenu:
- *      * Heredan de MenuPanel y agregan sus propios botones y textos.
- *  - IRenderable:
- *      * Es la interfaz que implementa para dibujarse como una capa más.
- *  - SceneryWindow:
- *      * Le pasa la posición del mouse y le pregunta qué opción se eligió.
- *
- * Herencia y polimorfismo: SceneryWindow puede tratar a MainMenu y a PauseMenu
- * como MenuPanel, y draw() llama al drawHeader() de cada hijo.
+ *   - IRenderable:
+ *       * Interfaz gráfica que implementa mediante update() y draw().
+ *   - HomeMenu, MainMenu, PauseMenu, WinMenu, LossMenu, LeaderboardMenu, NextPlayerMenu, MultiplayerResultsMenu:
+ *       * Subclases que heredan la infraestructura del panel y personalizan botones y textos.
+ *   - SceneLayout:
+ *       * Provee el ancho y alto lógicos de la ventana para centrar textos y cubrir el fondo.
+ *   - SceneryWindow:
+ *       * Envía eventos del mouse y consulta la opción elegida mediante optionAt().
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once
@@ -67,7 +82,14 @@ enum class MenuOption {
     Level3 = 3,
     Exit = 4,
     Resume = 5,
-    Retire = 6
+    Retire = 6,
+    NextLevel= 7,
+    Restart= 8,
+
+    SinglePlayer,
+    Multiplayer,
+    Leaderboard,
+    SaveScore
 };
 
 class MenuPanel : public IRenderable {

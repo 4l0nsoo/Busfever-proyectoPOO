@@ -1,12 +1,13 @@
 /**
  * @file AllegroWindow.h
- * @brief Definición de la clase AllegroWindow
+ * @brief Declaración de la clase AllegroWindow.
  *
  * @details
- * Encapsula todo lo que Allegro necesita para abrir la ventana del juego:
- * encender la librería y sus módulos, crear la ventana con un tamaño que quepa
- * en la pantalla, crear la cola de eventos y el temporizador, y liberar todo al
- * final. Así el resto del programa no tiene que repetir estos pasos.
+ * Encapsula la inicialización y administración de la ventana principal del
+ * juego en Allegro 5: activa los complementos gráficos (imágenes, primitivas,
+ * fuentes, teclado y mouse), calcula el factor de escala para adaptarse a la
+ * resolución del monitor, gestiona la cola de eventos y el temporizador de
+ * 60 FPS, y libera los recursos al finalizar.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -16,23 +17,39 @@
  *   AllegroWindow
  *
  * Responsabilidades:
- *  - Iniciar Allegro y sus módulos (teclado, mouse, imágenes, figuras y fuentes).
- *  - Crear la ventana escalada al tamaño de la pantalla del usuario.
- *  - Entregar los eventos (teclas, mouse, cerrar ventana, temporizador) al programa.
- *  - Convertir las coordenadas del mouse a las medidas del diseño.
- *  - Mostrar en pantalla lo que se dibujó.
- *  - Liberar la memoria de la ventana, la cola y el temporizador al terminar.
+ *   - Inicializar Allegro 5 y sus addons de teclado, mouse, imágenes, primitivas y fuentes.
+ *   - Ajustar el directorio de trabajo a la raíz del proyecto para localizar assets y niveles.
+ *   - Crear y escalar la ventana gráfica según la resolución disponible en pantalla.
+ *   - Gestionar la cola de eventos, el temporizador de cuadros (60 FPS) y el cursor del mouse.
+ *   - Convertir coordenadas físicas del mouse a coordenadas lógicas (toLogical()).
+ *   - Liberar de forma segura el temporizador, la cola de eventos y el display.
  *
  * Colaboradores:
- *  - SceneLayout:
- *      * Le da el tamaño lógico (576 x 1024) con el que se diseñó el escenario.
- *  - Scenery:
- *      * Dibuja el fondo sobre la ventana que crea AllegroWindow.
+ *   - SceneLayout:
+ *       * Provee las dimensiones lógicas base (WIDTH x HEIGHT) del escenario.
+ *   - Scenery y renderizadores de Vista:
+ *       * Dibujan los elementos visuales sobre el contexto gráfico administrado por AllegroWindow.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once
@@ -79,6 +96,9 @@ public:
     // Destructor: destruye el temporizador, la cola y la ventana.
     // Ej: se llama solo cuando window sale del main.
     ~AllegroWindow();
+
+    // Cambia el cursor a la flecha o a la mano según el parámetro.
+    void setPointerCursor(bool pointer);
 
     // Se prohíbe copiar la ventana: dos objetos destruirían la misma ventana.
     // Ej: AllegroWindow otra = window; da error de compilación (y está bien que lo dé).
