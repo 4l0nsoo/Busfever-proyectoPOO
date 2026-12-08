@@ -1,42 +1,56 @@
 /**
  * @file TextLevelLoader.h
- * @brief Definición de la clase TextLevelLoader
+ * @brief Definición de la clase TextLevelLoader.
  *
  * @details
- * Carga niveles .txt con las secciones TABLERO, MATRIZ, PASAJEROS y VEHICULOS.
- * Interpreta CAR, VAN y BUS, crea sus objetos correspondientes y agrega
- * cada vehiculo a Traffic. Agrega los grupos de pasajeros a Queue.
- * Verifica los conteos declarados y lanza excepciones ante datos invalidos.
+ * Implementa la interfaz ILevelLoader para leer archivos de nivel en formato
+ * texto plano (.txt) estructurados en las secciones TABLERO, MATRIZ, PASAJEROS
+ * y VEHICULOS, instanciando vehículos polimórficos (Car, Van, Bus) y grupos
+ * de pasajeros en el Modelo.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   TextLevelLoader
+ *   TextLevelLoader (implementa ILevelLoader)
  *
  * Responsabilidades:
- *  - Abrir y leer línea a línea el archivo del nivel.
- *  - Ignorar comentarios (#) y líneas vacías.
- *  - Crear el tablero con las dimensiones de TABLERO.
- *  - Crear Car, Van y Bus desde VEHICULOS y agregarlos a Traffic.
- *  - Crear los grupos de PASAJEROS y agregarlos a Queue.
- *  - Validar que los conteos de vehiculos y pasajeros coincidan con los declarados.
+ *   - Abrir y analizar línea a línea el archivo de configuración del nivel.
+ *   - Inicializar el tablero de Traffic con las dimensiones especificadas.
+ *   - Instanciar objetos Car, Van y Bus desde la sección VEHICULOS y ubicarlos.
+ *   - Crear los grupos Passager desde la sección PASAJEROS y encolarlos en Queue.
+ *   - Validar el formato y los conteos declarados lanzando excepciones en caso de error.
  *
  * Colaboradores:
- *  - ILevelLoader:
- *      * Es la interfaz que implementa.
- *  - Traffic, Vehicle, Car, Van, Bus:
- *      * Recibe el tablero y los vehiculos del nivel.
- *  - Queue, Passager:
- *      * Recibe los grupos de pasajeros en el orden exacto del archivo.
+ *   - ILevelLoader:
+ *       * Interfaz base que implementa mediante el método load().
+ *   - Traffic, Vehicle, Car, Van, Bus:
+ *       * Reciben la configuración del tablero y las instancias de vehículos.
+ *   - Queue y Passager:
+ *       * Almacenan los grupos de pasajeros en el orden definido por el archivo.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
-
 #pragma once
 #include "ILevelLoader.h"
 

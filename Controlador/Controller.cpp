@@ -1,8 +1,31 @@
+/*
+    Proyecto: Bus Fever Party
+    Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+    Universidad del Valle
+
+    Descripción:
+    Implementación de los métodos de la clase Controller. Contiene la lógica
+    para medir el tiempo de juego, cargar niveles por ruta o dificultad,
+    procesar los comandos de selección de vehículos, coordinar el embarque de
+    pasajeros y determinar las condiciones de victoria o derrota.
+
+    Autores:
+    - Santiago Caicedo Cabrera (202617249) - santiago.caicedo.cabrera@correounivalle.edu.co
+    - Gabriela Castaño Castillo (202617194) - gabriela.castano@correounivalle.edu.co
+    - Luis Felipe Mosquera Machado (202617429) - luis.felipe.mosquera@correounivalle.edu.co
+    - Alonso Javier Diaz Véliz (202616775) - alonso.diaz@correounivalle.edu.co
+    - Jesús Rodrigo Arango Arias (202619236) - arango.jesus@correounivalle.edu.co
+
+    Fecha: 8 de diciembre de 2026
+
+    Este es un proyecto del curso FPOO de la Universidad del Valle,
+    desarrollado con fines académicos. Puede ser utilizado con fines
+    académicos dando los créditos de la autoría.
+*/
 #include "Controller.h"
 #include <string>
 #include <stdexcept>
 #include <chrono>
-
 
 static double currentGameTime() {
     using Clock = std::chrono::steady_clock;
