@@ -2,11 +2,36 @@
  * @file test_parking.cpp
  * @brief Pruebas unitarias para la clase Parking.
  *
+ * @details
+ * Valida la recepción de vehículos mediante clonación polimórfica (Vehicle*),
+ * el límite máximo de 4 puestos de estacionamiento (isFull), la búsqueda de
+ * vehículos con cupo disponible por color (findBus), el despacho de vehículos
+ * llenos con actualización de puntaje en ScoreManager y la limpieza de memoria.
+ *
  * -----------------------------------------------------------------------------
  * Compilación y ejecución (desde la raíz del proyecto):
  *   g++ pruebas/test_parking.cpp Modelo/Vehicle.cpp Modelo/Bus.cpp Modelo/ScoreManager.cpp Modelo/Parking.cpp -o pruebas/test_parking.exe
  *   ./pruebas/test_parking.exe
  * -----------------------------------------------------------------------------
+ *
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #include <iostream>

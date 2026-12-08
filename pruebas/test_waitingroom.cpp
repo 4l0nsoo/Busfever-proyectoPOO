@@ -3,15 +3,35 @@
  * @brief Pruebas unitarias para la clase WaitingRoom.
  *
  * @details
- * Verifica el límite de capacidad máxima (CAPACITY = 120), transferencia de
- * pasajeros desde Queue, embarque parcial/completo a los buses compatibles,
- * despacho de buses llenos y reposición automática.
+ * Verifica el límite de capacidad máxima de la fila rotatoria (CAPACITY = 120),
+ * la transferencia de pasajeros desde Queue, el embarque parcial y completo
+ * hacia vehículos compatibles, el despacho automático de vehículos llenos con
+ * ScoreManager y la reposición desde la fila estática.
  *
  * -----------------------------------------------------------------------------
  * Compilación y ejecución (desde la raíz del proyecto):
  *   g++ pruebas/test_waitingroom.cpp Modelo/Passager.cpp Modelo/Queue.cpp Modelo/Vehicle.cpp Modelo/Bus.cpp Modelo/ScoreManager.cpp Modelo/Parking.cpp Modelo/WaitingRoom.cpp -o pruebas/test_waitingroom.exe
  *   ./pruebas/test_waitingroom.exe
  * -----------------------------------------------------------------------------
+ *
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #include <iostream>

@@ -1,18 +1,37 @@
 /**
  * @file test_controller.cpp
- * @brief Pruebas unitarias del Controlador: comandos, carga de niveles y dificultad.
+ * @brief Pruebas unitarias para la clase Controller: comandos, carga de niveles y dificultad.
  *
  * @details
- * Verifica comandos válidos e inválidos (processCommand), la carga de archivos
- * de nivel (TextLevelLoader / loadLevel), incluyendo archivos que no existen o
- * están mal, y la selección de dificultad (LevelCatalog / loadLevel).
- * Se ejecuta desde la carpeta del proyecto porque lee los nivel*.txt.
+ * Verifica comandos válidos e inválidos (processCommand), el rechazo cuando el
+ * parqueadero está lleno o un vehículo está bloqueado, la carga de archivos de
+ * nivel (TextLevelLoader / loadLevel) y la selección de dificultad (LevelCatalog).
+ * Debe ejecutarse desde la raíz del proyecto para encontrar los archivos nivel*.txt.
  *
  * -----------------------------------------------------------------------------
- *  Compilación y ejecución:
- *   g++ -std=c++17 pruebas/test_controller.cpp Controlador/Controller.cpp Controlador/TextLevelLoader.cpp Controlador/LevelCatalog.cpp Modelo/Bus.cpp Modelo/Car.cpp Modelo/Vehicle.cpp Modelo/Passager.cpp Modelo/Queue.cpp Modelo/Parking.cpp Modelo/Traffic.cpp Modelo/WaitingRoom.cpp -o pruebas/test_controller.exe
+ * Compilación y ejecución (desde la raíz del proyecto):
+ *   g++ -std=c++17 pruebas/test_controller.cpp Controlador/Controller.cpp Controlador/TextLevelLoader.cpp Controlador/LevelCatalog.cpp Modelo/Vehicle.cpp Modelo/Car.cpp Modelo/Van.cpp Modelo/Bus.cpp Modelo/Passager.cpp Modelo/Queue.cpp Modelo/ScoreManager.cpp Modelo/Parking.cpp Modelo/Traffic.cpp Modelo/WaitingRoom.cpp -o pruebas/test_controller.exe
  *   ./pruebas/test_controller.exe
  * -----------------------------------------------------------------------------
+ *
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #include <iostream>

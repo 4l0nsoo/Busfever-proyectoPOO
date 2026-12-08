@@ -3,14 +3,35 @@
  * @brief Pruebas unitarias para la clase Queue.
  *
  * @details
- * Verifica el estado inicial de la cola, inserción de grupos de pasajeros,
- * extracción en orden FIFO, división parcial mediante takeFront() y limpieza.
+ * Verifica el estado inicial vacío de la cola estática, la inserción de grupos
+ * de pasajeros (add), la extracción completa en orden FIFO (removerFirstPassanger),
+ * la extracción parcial con fraccionamiento de grupos (takeFront) y la limpieza
+ * total (clear).
  *
  * -----------------------------------------------------------------------------
- * Compilación y ejecución:
+ * Compilación y ejecución (desde la raíz del proyecto):
  *   g++ pruebas/test_queue.cpp Modelo/Passager.cpp Modelo/Queue.cpp -o pruebas/test_queue.exe
  *   ./pruebas/test_queue.exe
  * -----------------------------------------------------------------------------
+ *
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #include <iostream>
