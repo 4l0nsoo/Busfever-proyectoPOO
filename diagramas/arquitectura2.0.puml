@@ -1,0 +1,162 @@
+@startuml BusFever_UML_2_0_resumido
+' UML de clases resumido - Segunda entrega
+left to right direction
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam linetype ortho
+skinparam nodesep 22
+skinparam ranksep 30
+skinparam packageStyle rectangle
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 13
+skinparam ArrowThickness 1
+skinparam dpi 110
+scale 1800 width
+hide empty members
+
+package "MODELO" #EAF3FC {
+  abstract class Vehicle {
+    - id, color, capacity, seatsLeft : int
+    - direction : string
+    - x, y : int
+    + board(n) : int
+    + isFull() : bool
+    {abstract} + clone() : Vehicle*
+    {abstract} + getLength() : int
+  }
+  class Car {
+    + getLength() : int
+    + clone() : Vehicle*
+  }
+  class Van {
+    + getLength() : int
+    + clone() : Vehicle*
+  }
+  class Bus {
+    + getLength() : int
+    + clone() : Vehicle*
+  }
+
+  class Traffic {
+    - grid : vector<vector<int>>
+    - buses : vector<Vehicle*>
+    + addBus(vehicle) : bool
+    + canExit(vehicle) : bool
+    + removeBus(id) : bool
+  }
+  class Parking {
+    - places : vector<Vehicle*>
+    + scoreManager : ScoreManager
+    + receiveBus(vehicle) : void
+    + dispatchFullBuses(score, time) : void
+  }
+  class Passager {
+    - color, groupAmount : int
+    + split(n) : Passager
+  }
+  class Queue {
+    - queue : vector<Passager>
+    + takeFront(maxAmount) : Passager
+  }
+  class WaitingRoom {
+    - seats : vector<Passager>
+    + freePassager(parking, score, time) : void
+    + fillFromQueue() : void
+  }
+  class ScoreManager {
+    - points, lastColor, streak : int
+    - lastTime : double
+    + score(color, time) : int
+    + getPoints() : int
+  }
+  class Leaderboard {
+    - entries : vector<ScoreEntry>
+    + addScore(name, points, level) : bool
+    + getScoresByLevel(level) : vector
+  }
+  class ScoreEntry {
+    + name : string
+    + points, level : int
+  }
+}
+
+package "CONTROLADOR" #EAF7ED {
+  class Controller {
+    - traffic, parking, waitingRoom, queue : refs
+    + processCommand(command) : bool
+    + loadLevel(path/difficulty) : void
+    + win() / lose() : bool
+  }
+  interface ILevelLoader {
+    + load(path, traffic, queue) : void
+  }
+  class TextLevelLoader {
+    + load(path, traffic, queue) : void
+  }
+  class LevelCatalog {
+    + getFilePath(difficulty) : string
+  }
+}
+
+package "VISTA / ALLEGRO" #FFF4E7 {
+  interface IRenderable {
+    + update(dt) : void
+    + draw() : void
+  }
+  class SceneryWindow {
+    + run() : bool
+    - loadLevel(window, difficulty) : bool
+  }
+  class AllegroWindow {
+    + initialize(title) : bool
+    + waitForEvent(event) : void
+    + present() : void
+  }
+  abstract class MenuPanel {
+    + optionAt(x, y) : MenuOption
+    + draw() : void
+    # drawHeader() : void
+  }
+  class HomeMenu
+  class LeaderboardMenu
+  class WinMenu
+  class BoardRenderer
+  class PassengerRenderer
+}
+
+Vehicle <|-- Car
+Vehicle <|-- Van
+Vehicle <|-- Bus
+Traffic "1" *-- "*" Vehicle : gestiona
+Parking "1" *-- "*" Vehicle : copias
+Parking *-- ScoreManager
+Queue *-- Passager
+WaitingRoom *-- Passager
+WaitingRoom --> Queue
+WaitingRoom --> Parking
+Leaderboard *-- ScoreEntry
+
+ILevelLoader <|.. TextLevelLoader
+Controller --> ILevelLoader
+Controller ..> LevelCatalog
+Controller --> Traffic
+Controller --> Parking
+Controller --> WaitingRoom
+TextLevelLoader ..> Traffic
+TextLevelLoader ..> Queue
+
+IRenderable <|.. MenuPanel
+MenuPanel <|-- HomeMenu
+MenuPanel <|-- LeaderboardMenu
+MenuPanel <|-- WinMenu
+IRenderable <|.. BoardRenderer
+IRenderable <|.. PassengerRenderer
+SceneryWindow --> Controller
+SceneryWindow --> AllegroWindow
+SceneryWindow ..> IRenderable : actualiza / dibuja
+SceneryWindow ..> Leaderboard : récords
+BoardRenderer ..> Traffic
+PassengerRenderer ..> WaitingRoom
+PassengerRenderer ..> Queue
+
+@enduml
