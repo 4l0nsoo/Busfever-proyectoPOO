@@ -92,9 +92,9 @@ bool SceneryWindow::run() {
     music.initialize();
 
     LoopingSound engineSound("assets/sonido/efectos/motor.mp3", "busfever_motor", 450);
-    if (engineSound.initialize()) {
-        engineSound.play();
-    }
+    // Inicializar el motor, pero no reproducirlo continuamente desde Home.
+    // Activarlo solo durante la animacion de salida cuando exista un evento de fin.
+    engineSound.initialize();
 
     // Efectos de sonido puntuales (canales múltiples para no cortarse entre sí).
     SoundEffect boardSound("assets/sonido/efectos/subir_pasajeros.mp3", "busfever_subir_", 680, 0.3, 6);
@@ -218,6 +218,7 @@ bool SceneryWindow::run() {
         nextPlayerMenu.setLevelName(levelName);
         screen = Screen::Playing;
         music.play();
+        engineSound.stop(); // No dejar un motor heredado de la partida anterior.
         levelWon = levelLost = false;
         previousScore = controller.getScoreManager().getPoints();
         floatingPoints = 0;
@@ -294,7 +295,7 @@ bool SceneryWindow::run() {
         if (controller.getScoreManager().getPoints() > pointsBefore) {
             boardSound.play();
         }
-        passengers.syncWithModel();
+        // No sincronizar de nuevo sin ParkingRenderer: reiniciaria transiciones.
         console.printMessage("Vehiculo enviado al estacionamiento.");
         if (!checkEndGame()) showTurnInConsole();
         redraw = true;
@@ -345,6 +346,11 @@ bool SceneryWindow::run() {
                 resultsMenu.setMousePosition(x, y);
                 pointer = resultsMenu.optionAt(x, y) != MenuOption::None;
             }
+            const bool muteVisible =
+                screen == Screen::Menu || screen == Screen::Playing ||
+                screen == Screen::Paused || screen == Screen::Won ||
+                screen == Screen::Lost;
+            if (muteVisible && muteButton.contains(x, y)) pointer = true;
             window.setPointerCursor(pointer);
             redraw = true;
         }
@@ -352,7 +358,12 @@ bool SceneryWindow::run() {
             const float x = window.toLogical(event.mouse.x);
             const float y = window.toLogical(event.mouse.y);
 
-            if (muteButton.contains(x, y)) {
+            const bool muteVisible =
+                screen == Screen::Menu || screen == Screen::Playing ||
+                screen == Screen::Paused || screen == Screen::Won ||
+                screen == Screen::Lost;
+
+            if (muteVisible && muteButton.contains(x, y)) {
                 audioMuted = !audioMuted;
                 muteButton.setMuted(audioMuted);
                 music.setMuted(audioMuted);
@@ -362,8 +373,7 @@ bool SceneryWindow::run() {
                 winSound.setMuted(audioMuted);
                 loseSound.setMuted(audioMuted);
             }
-
-            if (screen == Screen::Home) {
+            else if (screen == Screen::Home) {
                 const MenuOption option = homeMenu.optionAt(x, y);
                 if (option == MenuOption::SinglePlayer || option == MenuOption::Multiplayer) {
                     multiplayerMode = (option == MenuOption::Multiplayer);
@@ -380,17 +390,6 @@ bool SceneryWindow::run() {
                     running = false;
                 }
             }
-            if (event.mouse.button == 1 && muteButton.contains(x, y)) {
-         audioMuted = !audioMuted;
-         muteButton.setMuted(audioMuted);
-         music.setMuted(audioMuted);
-         engineSound.setMuted(audioMuted);
-         boardSound.setMuted(audioMuted);
-         crashSound.setMuted(audioMuted);
-         winSound.setMuted(audioMuted);
-         loseSound.setMuted(audioMuted);
-         redraw = true;
-     }
             else if (screen == Screen::Menu) {
                 const MenuOption option = mainMenu.optionAt(x, y);
                 if (option == MenuOption::Exit) {
