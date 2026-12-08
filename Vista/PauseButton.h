@@ -1,11 +1,12 @@
 /**
  * @file PauseButton.h
- * @brief Definición de la clase PauseButton
+ * @brief Declaración de la clase PauseButton.
  *
  * @details
- * Botón redondo azul con el símbolo de pausa (dos barras) que se ve en la
- * esquina de arriba a la derecha mientras se juega. Al hacerle clic se abre el
- * menú de pausa. Solo dibuja el botón y dice si un punto está encima de él.
+ * Representa el botón gráfico de pausa ubicado en la esquina superior derecha
+ * de la ventana de juego en Allegro 5. Renderiza un botón con relieve e ícono
+ * de dos barras verticales, detecta si el cursor está encima para resaltarse
+ * y determina si recibió un clic del jugador.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -15,20 +16,38 @@
  *   PauseButton (implementa IRenderable)
  *
  * Responsabilidades:
- *  - Dibujar el botón de pausa con relieve.
- *  - Iluminarse cuando el mouse está encima.
- *  - Decir si un punto (un clic) cae sobre el botón.
+ *   - Dibujar el botón de pausa con relieve y símbolo de dos barras (draw()).
+ *   - Actualizar su estado visual de resaltado según la posición del cursor (setMousePosition()).
+ *   - Verificar si una coordenada de clic cae dentro de los límites del botón (contains()).
  *
  * Colaboradores:
- *  - IRenderable:
- *      * Es la interfaz que implementa para dibujarse como una capa más.
- *  - SceneryWindow:
- *      * Le pasa la posición del mouse y le pregunta si se hizo clic encima.
+ *   - IRenderable:
+ *       * Interfaz gráfica que implementa mediante update() y draw().
+ *   - SceneLayout:
+ *       * Provee el ancho lógico de la ventana para posicionar el botón en el margen superior derecho.
+ *   - SceneryWindow:
+ *       * Envía las coordenadas del mouse y consulta si se hizo clic para activar el menú de pausa.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

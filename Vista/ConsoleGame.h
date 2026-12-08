@@ -1,13 +1,11 @@
 /**
  * @file ConsoleGame.h
- * @brief Definición de la clase ConsoleGame
+ * @brief Declaración de la clase ConsoleGame.
  *
  * @details
- * Es el juego por consola que antes estaba escrito dentro del main, con la misma
- * lógica: imprime el tablero, pide el ID de un bus, le pide al Controller que lo
- * mande al estacionamiento y gana cuando ya no quedan buses en el tablero. Ahora
- * también deja elegir el nivel (1, 2 o 3). Se usa cuando la ventana de Allegro
- * no se puede abrir, así el juego siempre se puede jugar.
+ * Orquesta el flujo completo de una partida en modo consola cuando no se
+ * utiliza la interfaz gráfica de Allegro. Gestiona la selección de dificultad,
+ * el ciclo de turnos por teclado y la presentación del resultado final.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -17,22 +15,40 @@
  *   ConsoleGame
  *
  * Responsabilidades:
- *  - Pedir el nivel por consola y cargarlo con el Controller.
- *  - Repetir el turno: mostrar el tablero, leer un ID y enviarlo al Controller.
- *  - Mostrar si se ganó.
+ *   - Solicitar al jugador la dificultad del nivel y cargarlo mediante Controller (chooseLevel()).
+ *   - Ejecutar el bucle principal de turnos mostrando el tablero y leyendo comandos (run()).
+ *   - Comunicar el desenlace de la partida (victoria o derrota) al finalizar el ciclo.
  *
  * Colaboradores:
- *  - Controller:
- *      * Carga el nivel y procesa los comandos (la solución del juego).
- *  - Console:
- *      * Imprime y lee en la consola.
- *  - Traffic:
- *      * Tablero que se muestra (solo lectura).
+ *   - Controller:
+ *       * Carga el nivel seleccionado, procesa los comandos y evalúa win() y lose().
+ *   - Console:
+ *       * Provee las operaciones de lectura de comandos e impresión en pantalla.
+ *   - Traffic:
+ *       * Provee el estado de solo lectura del tablero para su visualización por turno.
+ *   - LevelCatalog:
+ *       * Valida y convierte el número de nivel elegido en un valor de Difficulty.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

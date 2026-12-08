@@ -1,41 +1,53 @@
 /**
  * @file SoundEffect.h
- * @brief Definición de la clase SoundEffect
+ * @brief Declaración de la clase SoundEffect, derivada de MciAudio.
  *
  * @details
- * Efecto de sonido corto que puede sonar muchas veces seguidas, por ejemplo cada
- * vez que un pasajero sube a un bus. Como los pasajeros suben muy rápido (uno
- * cada 0.07 segundos) y el efecto dura más que eso, el archivo se abre varias
- * veces ("canales") y cada vez que suena se usa el siguiente canal: así varios
- * efectos suenan a la vez sin cortarse entre ellos. Al abrirse, cada canal suena
- * una vez en silencio para que Windows lo deje listo (la primera vez tarda casi
- * 0.1 segundos y congelaría el juego; después tarda unos 3 milisegundos).
- * Es parte de la Vista (solo presentación): no cambia ninguna regla del juego.
+ * Administra la reproducción multicanal (round-robin) de efectos de sonido
+ * puntuales en formato .mp3 mediante la API multimedia de Windows (MCI).
+ * Permite superponer disparos rápidos de audio (como el abordaje de pasajeros
+ * o colisiones) sin recortes ni bloqueos en el hilo principal.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   SoundEffect (hereda de MciAudio)
+ *   SoundEffect (hereda públicamente de MciAudio)
  *
  * Responsabilidades:
- *  - Abrir el efecto en varios canales y dejarlos listos.
- *  - Hacer sonar el efecto en el siguiente canal.
- *  - Silenciar y volver a activar el efecto.
- *  - Callar el efecto cuando pasa un rato sin pedirlo (así solo suena mientras pasa lo que lo causa).
- *  - Cerrar los canales al terminar.
+ *   - Precargar múltiples canales independientes para un mismo archivo de audio (initialize()).
+ *   - Reproducir el efecto rotando entre los canales disponibles (play()).
+ *   - Silenciar o reactivar el efecto y detener canales activos (setMuted() / stopAll()).
+ *   - Cortar automáticamente canales activos tras un periodo de inactividad (update()).
+ *   - Liberar todos los canales abiertos al destruir la instancia.
  *
  * Colaboradores:
- *  - MciAudio:
- *      * Clase base de la que hereda cómo enviar órdenes a Windows y abrir o cerrar el .mp3.
- *  - SceneryWindow:
- *      * Lo hace sonar cuando una persona entra a su bus en la ventana.
+ *   - MciAudio:
+ *       * Clase base de la cual hereda el envío asíncrono de comandos MCI y apertura/cierre de archivos.
+ *   - SceneryWindow:
+ *       * Dispara efectos sonoros ante eventos del juego (abordaje, choque, victoria y derrota).
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

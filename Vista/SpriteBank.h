@@ -1,12 +1,11 @@
 /**
  * @file SpriteBank.h
- * @brief Definición de la clase SpriteBank
+ * @brief Declaración de la clase SpriteBank.
  *
  * @details
- * Carga una sola vez todas las imágenes (sprites) de la carpeta assets/sprites:
- * los 4 cuadros de las personas caminando de cada color y los 2 cuadros de cada
- * vehículo (carro, bus mediano y bus grande) de cada color. Luego las entrega a
- * quien las necesite para dibujar, y las libera al final.
+ * Centraliza la carga, almacenamiento y liberación en memoria de todas las
+ * texturas (ALLEGRO_BITMAP) de personajes y vehículos del juego, indexadas
+ * por color, longitud y cuadro de animación para su reutilización eficiente.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -16,24 +15,39 @@
  *   SpriteBank
  *
  * Responsabilidades:
- *  - Saber en qué carpeta y con qué nombre está cada sprite.
- *  - Cargar todos los sprites de personas y vehículos.
- *  - Entregar el sprite pedido según color, tamaño y cuadro de animación.
- *  - Liberar la memoria de todos los sprites al terminar.
+ *   - Cargar desde disco los sprites de peatones y vehículos con filtrado mipmap (load()).
+ *   - Proveer acceso seguro a los bitmaps de pasajeros por color y cuadro (getPerson()).
+ *   - Proveer acceso seguro a los bitmaps de vehículos por color, longitud y cuadro (getVehicle()).
+ *   - Liberar todos los recursos gráficos de Allegro al destruirse la instancia.
  *
  * Colaboradores:
- *  - PassengerRenderer:
- *      * Le pide los sprites de las personas.
- *  - BoardRenderer:
- *      * Le pide los sprites de los vehículos.
- *
- * Colores (igual que en los archivos de nivel): 1 rojo, 2 azul, 3 amarillo,
- * 4 verde, 5 rosado.
+ *   - PassengerRenderer:
+ *       * Solicita los cuadros de animación de cada pasajero según su color.
+ *   - BoardRenderer y ParkingRenderer:
+ *       * Solicitan los cuadros de animación de carros, buses medianos y buses grandes.
+ *   - SceneryWindow:
+ *       * Instancia y carga el banco de sprites al iniciar la aplicación gráfica.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

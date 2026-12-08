@@ -1,43 +1,51 @@
 /**
  * @file Console.h
- * @brief Definición de la clase Console 
+ * @brief Declaración de la clase Console.
  *
  * @details
- * Implementa la abstracción de la interfaz de usuario por consola. Se encarga de mostrar 
- * los estados del juego (tablero, mensajes, errores, victoria o derrota) y de leer 
- * los comandos que escribe el jugador. No contiene reglas del juego ni modifica el
- * modelo.
+ * Provee la interfaz de entrada y salida por consola para el juego Bus Fever Party.
+ * Permite visualizar el tablero de tráfico en formato textual alineado con
+ * identificadores y flechas de dirección, mostrar mensajes de estado y error,
+ * y leer comandos tanto de forma bloqueante como no bloqueante (_kbhit/_getch).
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   Console 
+ *   Console
  *
  * Responsabilidades:
- *  - Dibujar el tablero, identificando cada bus por su id.
- *  - Leer el comando escrito por el usuario (esperando, o sin detener la ventana de Allegro).
- *  - Mostrar mensajes, errores y el resultado final (ganar o perder).
- *
- * La consola es donde se juega la solución del juego; la ventana de Allegro
- * refleja esa misma partida con gráficos.
+ *   - Renderizar el estado actual del tablero de tráfico en consola (printBoard()).
+ *   - Leer comandos ingresados por el usuario de forma síncrona (readCommand()) o asíncrona (tryReadCommand()).
+ *   - Mostrar mensajes informativos, errores y notificaciones de victoria o derrota.
  *
  * Colaboradores:
- *   - Controller:
- *       * Le pide a Console mostrar la informacion y recibe el comando crudo.
- *   - Traffic:
- *       * Console utiliza Traffic para consultar el estado del tablero y dibujarlo.
- *   - SceneryWindow, ConsoleGame:
- *       * La usan para mostrar la partida y leer los comandos (con o sin ventana).
- * 
+ *   - Traffic y Vehicle:
+ *       * Consulta la matriz de ocupación y las direcciones de los vehículos para imprimir el tablero.
+ *   - ConsoleGame y SceneryWindow:
+ *       * Utilizan Console para interactuar con el jugador en modo texto o en paralelo a Allegro.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
- *        
-
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

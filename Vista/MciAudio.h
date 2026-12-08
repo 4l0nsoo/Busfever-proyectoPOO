@@ -1,41 +1,51 @@
 /**
  * @file MciAudio.h
- * @brief Definición de la clase base MciAudio
+ * @brief Declaración de la clase base MciAudio.
  *
  * @details
- * Clase base de los sonidos del juego (la música, el motor y los efectos). Tiene
- * lo que todos necesitan para hablar con la API de sonido de Windows (MCI, de la
- * librería winmm): enviar una orden escrita como texto, abrir un archivo .mp3 con
- * un nombre corto y cerrarlo. Así ese código no se repite en cada clase hija
- * (regla DRY). Solo las clases hijas pueden usarla (constructor protegido).
- *
- * Las órdenes NO las ejecuta el ciclo del juego: se dejan en una fila y las hace
- * un hilo aparte (un "trabajador" de sonido). Windows a veces tarda hasta 0.1
- * segundos en responder una orden como "play"; si el juego esperara esa
- * respuesta, se congelaría justo en el choque o cuando arranca un bus. Con el
- * hilo aparte, el juego deja la orden y sigue dibujando enseguida.
+ * Proporciona la capa base de comunicación con la API multimedia de Windows
+ * (MCI / winmm) para reproducir archivos de audio .mp3 sin bloquear el hilo
+ * principal de renderizado. Despacha los comandos mediante un hilo trabajador
+ * dedicado con cola sincronizada.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   MciAudio (clase base de LoopingSound y SoundEffect)
+ *   MciAudio (clase base protegida para sonidos del sistema)
  *
  * Responsabilidades:
- *  - Enviar órdenes de sonido a Windows sin detener el juego (las hace el hilo de sonido).
- *  - Abrir un archivo de audio con un nombre corto (alias) y cerrarlo.
+ *   - Enviar cadenas de comandos MCI de forma asíncrona sin congelar la interfaz (send()).
+ *   - Resolver rutas absolutas y abrir archivos multimedia con alias únicos (openFile()).
+ *   - Cerrar dispositivos multimedia asociados a un alias al finalizar (closeFile()).
  *
  * Colaboradores:
- *  - LoopingSound, SoundEffect:
- *      * Heredan de MciAudio y usan sus métodos protegidos.
- *  - API de sonido de Windows (MCI):
- *      * Recibe las órdenes y reproduce los .mp3.
+ *   - LoopingSound y SoundEffect:
+ *       * Clases derivadas que reutilizan las operaciones protegidas de control MCI.
+ *   - Windows Multimedia API (winmm / mciSendStringA):
+ *       * Ejecuta la decodificación y reproducción de audio en segundo plano.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

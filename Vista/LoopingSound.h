@@ -1,46 +1,52 @@
 /**
  * @file LoopingSound.h
- * @brief Definición de la clase LoopingSound
+ * @brief Declaración de la clase LoopingSound, derivada de MciAudio.
  *
  * @details
- * Sonido que se repite en bucle mientras se necesite: se usa para la música de
- * fondo de los niveles y para el motor de los vehículos. Empieza desde el
- * principio con play(), se repite solo al terminar, se puede pausar, detener y
- * silenciar. Antes se llamaba BackgroundMusic y servía solo para la música; ahora
- * recibe su nombre corto y su volumen, así la misma clase sirve para varios
- * sonidos (reutilización de código). Es parte de la Vista (solo presentación):
- * no cambia ninguna regla del juego. Si el archivo no existe o el computador no
- * tiene sonido, el juego sigue funcionando en silencio.
- *
- * Usa la API de sonido de Windows (MCI, de la librería winmm), que ya sabe leer
- * archivos .mp3. No se usa el lector de audio de Allegro (allegro_acodec) porque
- * esa DLL está compilada con otro MinGW y no es compatible con el compilador del
- * proyecto.
+ * Gestiona la reproducción continua en bucle (repeat) de pistas de audio en
+ * formato .mp3 mediante la API multimedia de Windows (MCI), utilizada para la
+ * música de fondo de los niveles y el sonido continuo del motor de los vehículos.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
  * Clase:
- *   LoopingSound (hereda de MciAudio)
+ *   LoopingSound (hereda públicamente de MciAudio)
  *
  * Responsabilidades:
- *  - Abrir el archivo de audio y dejarlo listo para sonar sin demoras.
- *  - Reproducirlo en bucle desde el principio.
- *  - Pausar, continuar y detener el sonido.
- *  - Silenciar y volver a activar el sonido.
- *  - Cerrar el archivo al terminar.
+ *   - Abrir y precargar el archivo de audio en silencio para reproducción inmediata (initialize()).
+ *   - Iniciar la reproducción continua en bucle desde el inicio (play()).
+ *   - Pausar, reanudar y detener el audio sin reiniciar su posición (setPaused() / stop()).
+ *   - Silenciar o restaurar el volumen del canal de audio (setMuted() / isMuted()).
+ *   - Cerrar el recurso de audio al destruirse la instancia.
  *
  * Colaboradores:
- *  - MciAudio:
- *      * Clase base de la que hereda cómo enviar órdenes a Windows y abrir o cerrar el .mp3.
- *  - SceneryWindow:
- *      * Usa uno para la música (al empezar un nivel) y otro para el motor (mientras un vehículo se mueve).
+ *   - MciAudio:
+ *       * Clase base de la cual hereda el envío asíncrono de comandos MCI y apertura/cierre de archivos.
+ *   - SceneryWindow:
+ *       * Administra instancias de LoopingSound para la música del nivel y el motor en movimiento.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

@@ -1,36 +1,52 @@
 /**
  * @file SceneLayout.h
- * @brief Medidas del escenario gráfico (ventana, parqueo, glorieta y tablero).
+ * @brief Definición del espacio de nombres SceneLayout con las constantes geométricas de la escena.
  *
  * @details
- * Guarda en un solo lugar las coordenadas de cada zona de la imagen de fondo
- * assets/escenario.png. Así, cuando más adelante se dibujen los vehículos y los
- * pasajeros, todas las clases de la Vista usan las mismas medidas y no hay
- * "números mágicos" repetidos por el código.
+ * Centraliza las coordenadas lógicas, dimensiones y puntos de control de todas
+ * las regiones del escenario gráfico (assets/escenario.png): tamaño base de la
+ * ventana (576 x 1024), franja de 4 puestos de estacionamiento, glorieta ovalada,
+ * curvas de Bézier de acceso y panel del tablero de tráfico.
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
  * -----------------------------------------------------------------------------
  *
- * Clase:
- *   SceneLayout (espacio de nombres con constantes, no se instancia)
+ * Clase / Módulo:
+ *   SceneLayout (espacio de nombres con constantes geométricas)
  *
  * Responsabilidades:
- *  - Definir el tamaño lógico de la ventana (576 x 1024).
- *  - Definir la posición de los 4 puestos de parqueo.
- *  - Definir la glorieta (fila rotatoria) y la posición de embarque.
- *  - Definir el rectángulo donde se dibujará el tablero de tráfico.
+ *   - Definir el sistema de coordenadas lógicas base de la interfaz (WIDTH x HEIGHT).
+ *   - Especificar las posiciones y dimensiones de los 4 puestos de parqueo.
+ *   - Definir el centro, radios y punto de embarque de la glorieta (fila rotatoria).
+ *   - Proveer los puntos de control de las curvas de acceso y el rectángulo del tablero.
  *
  * Colaboradores:
- *  - AllegroWindow:
- *      * Usa el tamaño lógico para escalar la ventana a la pantalla.
- *  - Scenery:
- *      * Dibuja la imagen de fondo que tiene exactamente estas medidas.
+ *   - AllegroWindow:
+ *       * Utiliza WIDTH y HEIGHT para calcular la escala proporcional de la ventana.
+ *   - BoardRenderer, ParkingRenderer, PassengerRenderer, PauseButton, MuteButton:
+ *       * Consumen estas constantes para posicionar y escalar sus elementos visuales.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once

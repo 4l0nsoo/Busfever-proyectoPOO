@@ -1,15 +1,13 @@
 /**
  * @file PassengerRenderer.h
- * @brief Definición de la clase PassengerRenderer
+ * @brief Declaración de la clase PassengerRenderer.
  *
  * @details
- * Dibuja y anima a las personas del nivel como caminantes con física sencilla:
- * cada persona es un círculo que no puede atravesar a otra (detección y
- * resolución de colisiones). Las de la fila rotatoria (WaitingRoom) caminan
- * alrededor de la glorieta en sentido contrario al reloj, cada una hacia su
- * puesto; las de la fila estática (Queue) esperan en los dos caminos, detenidas
- * en el borde de la glorieta, sin meterse mientras la glorieta esté llena.
- * Solo lee el modelo: no decide quién sube a un bus.
+ * Renderiza y anima a todos los pasajeros del nivel en Allegro 5 mediante un
+ * sistema de peatones (walkers) con simulación cinemática y resolución de
+ * colisiones. Gestiona el desplazamiento en los carriles de acceso, la rotación
+ * orbital alrededor de la glorieta (WaitingRoom) y el embarque animado hacia
+ * los vehículos estacionados (ParkingRenderer).
  *
  * -----------------------------------------------------------------------------
  * Estándar CRC (Clase - Responsabilidad - Colaboración)
@@ -19,27 +17,44 @@
  *   PassengerRenderer (implementa IRenderable)
  *
  * Responsabilidades:
- *  - Crear un caminante por cada persona visible del modelo (syncWithModel).
- *  - Calcular los puestos de espera en los caminos, fuera de la glorieta.
- *  - Calcular los puestos de la glorieta, separados para que nadie se encime.
- *  - Mover a cada caminante hacia su puesto con una velocidad máxima.
- *  - Detectar y separar a los caminantes que se chocan (colisiones).
- *  - Dibujar a todos ordenados de arriba a abajo, caminando o esperando.
+ *   - Calcular la geometría de los carriles curvos (Bézier) y los anillos de la glorieta.
+ *   - Sincronizar los caminantes visuales con los grupos de Queue y WaitingRoom (syncWithModel()).
+ *   - Actualizar desplazamientos, turnos de entrada y animaciones de abordaje (update()).
+ *   - Detectar y resolver colisiones entre peatones evitando solapamientos (resolveCollisions()).
+ *   - Renderizar todos los pasajeros ordenados por profundidad vertical (draw()).
  *
  * Colaboradores:
- *  - Queue, WaitingRoom, Passager:
- *      * De ahí lee los grupos de personas, su color y su cantidad.
- *  - SpriteBank:
- *      * Le entrega los sprites de las personas.
- *  - Animation:
- *      * Le dice qué cuadro de caminar (o de esperar) toca.
- *  - SceneLayout:
- *      * Le da la forma de los caminos y de la glorieta.
+ *   - IRenderable:
+ *       * Interfaz gráfica que implementa mediante update() y draw().
+ *   - Queue, WaitingRoom y Passager:
+ *       * Consulta los grupos de pasajeros en espera y en la sala rotatoria.
+ *   - ParkingRenderer:
+ *       * Consulta el puesto de estacionamiento destino cuando un grupo aborda un vehículo.
+ *   - SpriteBank y Animation:
+ *       * Proveen los sprites de personajes y los cuadros de animación de caminata y espera.
+ *   - SceneLayout:
+ *       * Define las coordenadas de la glorieta, los caminos de acceso y los puestos de parqueo.
  *
  * -----------------------------------------------------------------------------
  *
- * @author Santiago Caicedo Cabrera, Gabriela Castaño Castillo, Alonso Javier Diaz Veliz, Jesus Rodrigo Arango Arias, Luis Felipe Mosquera Machado
- * @email santiago.caicedo.cabrera@correounivalle.edu.co, gabriela.castano@correounivalle.edu.co, alonso.diaz@correounivalle.edu.co, arango.jesus@correounivalle.edu.co
+ * Información del Curso y Autores:
+ * Proyecto: Bus Fever Party
+ * Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+ * Universidad del Valle
+ *
+ * @author Santiago Caicedo Cabrera (202617249), Gabriela Castaño Castillo (202617194),
+ *         Luis Felipe Mosquera Machado (202617429), Alonso Javier Diaz Véliz (202616775),
+ *         Jesús Rodrigo Arango Arias (202619236)
+ * @email santiago.caicedo.cabrera@correounivalle.edu.co,
+ *        gabriela.castano@correounivalle.edu.co,
+ *        luis.felipe.mosquera@correounivalle.edu.co,
+ *        alonso.diaz@correounivalle.edu.co,
+ *        arango.jesus@correounivalle.edu.co
+ * @date 8 de diciembre de 2026
+ *
+ * Este es un proyecto del curso FPOO de la Universidad del Valle,
+ * desarrollado con fines académicos. Puede ser utilizado con fines
+ * académicos dando los créditos de la autoría.
  */
 
 #pragma once
