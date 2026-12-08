@@ -175,6 +175,7 @@ bool SceneryWindow::run() {
 
         // Es importante que Controller::loadLevel reinicie el ScoreManager real.
         // Lo reiniciamos aqui tambien para evitar puntos del turno anterior.
+        parkingView.reset();
         passengers.syncWithModel();
         const std::string levelName = "Nivel " +
             std::to_string(LevelCatalog::getNumber(difficulty)) +
@@ -230,11 +231,27 @@ bool SceneryWindow::run() {
     // Entrada unica para los movimientos realizados con clic o consola.
     auto playCommand = [&](const std::string& command) {
         if (screen != Screen::Playing) return;
+
+        // Antes de mover el bus, guarda dónde se ve en el tablero para animar su salida.
+        int busId = 0;
+        try { busId = std::stoi(command); } catch (...) { busId = 0; }
+        int busColor = 0, busLength = 1;
+        for (const Vehicle* v : traffic.getBuses()) {
+            if (v->getId() == busId) {
+                busColor = v->getColor();
+                busLength = v->getLength();
+            }
+        }
+        float startX = 0.0f, startY = 0.0f, startAngle = 0.0f, startScale = 1.0f;
+        const bool hasPose = busId > 0 &&
+            board.vehiclePose(busId, startX, startY, startAngle, startScale);
+
         if (!controller.processCommand(command)) {
             console.printError("ID invalido, vehiculo bloqueado o parking lleno.");
             return;
         }
-        passengers.syncWithModel();
+        if (hasPose) parkingView.startArrival(busId, busColor, busLength, startX, startY, startAngle, startScale);
+        passengers.syncWithModel(&parkingView);
         console.printMessage("Vehiculo enviado al estacionamiento.");
         if (!checkEndGame()) showTurnInConsole();
         redraw = true;

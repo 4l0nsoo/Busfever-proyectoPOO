@@ -78,6 +78,10 @@ public:
     // Ej: vehicleAt(100, 200) -> 7 (bus con id 7); vehicleAt(300, 400) -> 0 (no hay bus).
     int vehicleAt(float mouseX, float mouseY) const;
 
+    // Calcula dónde se ve dibujado el bus con ese id: centro (x, y), giro y escala del sprite.
+    // Sirve para animar su salida hacia el parqueadero. Retorna false si no hay ese bus.
+    bool vehiclePose(int id, float& x, float& y, float& angle, float& scale) const;
+
     // Dibuja las celdas y todos los buses del tablero.
     // Ej: board.draw(); después de dibujar el fondo.
     void draw() const override;
