@@ -14,6 +14,10 @@
 #include "menus/NextPlayerMenu.h"
 #include "menus/MultiplayerResultsMenu.h"
 #include "../Modelo/Leaderboard.h"
+#include "LoopingSound.h"
+#include "MuteButton.h"
+#include "SoundEffect.h"
+#include "MciAudio.h"
 
 #include <allegro5/allegro.h>
 #include <allegro5/allegro_font.h>
@@ -83,13 +87,39 @@ bool SceneryWindow::run() {
     BoardRenderer board(traffic, sprites);
     ParkingRenderer parkingView(parking, sprites);
 
+// Música de fondo y sonido de motor en bucle.
+    LoopingSound music("assets/sonido/ost/fondo.mp3", "busfever_musica", 600);
+    music.initialize();
+
+    LoopingSound engineSound("assets/sonido/efectos/motor.mp3", "busfever_motor", 450);
+    if (engineSound.initialize()) {
+        engineSound.play();
+    }
+
+    // Efectos de sonido puntuales (canales múltiples para no cortarse entre sí).
+    SoundEffect boardSound("assets/sonido/efectos/subir_pasajeros.mp3", "busfever_subir_", 680, 0.3, 6);
+    boardSound.initialize();
+
+    SoundEffect crashSound("assets/sonido/efectos/crash.mp3", "busfever_crash_", 0, 0.0, 2);
+    crashSound.initialize();
+
+    SoundEffect winSound("assets/sonido/efectos/gano.mp3", "busfever_gano_", 0, 0.0, 1);
+    winSound.initialize();
+
+    SoundEffect loseSound("assets/sonido/efectos/perdio.mp3", "busfever_perdio_", 0, 0.0, 1);
+    loseSound.initialize();
+
+    // Botón para silenciar/activar todo el audio (debajo del botón de pausa).
+    MuteButton muteButton;
+    bool audioMuted = false;
+        
     const std::vector<IRenderable*> homeLayers = {&scenery, &homeMenu};
-    const std::vector<IRenderable*> menuLayers = {&scenery, &mainMenu};
+    const std::vector<IRenderable*> menuLayers = {&scenery, &mainMenu, &muteButton};
     const std::vector<IRenderable*> leaderboardLayers = {&scenery, &leaderboardMenu};
-    const std::vector<IRenderable*> playLayers = {&scenery, &passengers, &board, &parkingView, &pauseButton};
-    const std::vector<IRenderable*> pausedLayers = {&scenery, &passengers, &board, &parkingView, &pauseMenu};
-    const std::vector<IRenderable*> wonLayers = {&scenery, &passengers, &board, &parkingView, &winMenu};
-    const std::vector<IRenderable*> lostLayers = {&scenery, &passengers, &board, &parkingView, &lossMenu};
+    const std::vector<IRenderable*> playLayers = {&scenery, &passengers, &board, &parkingView, &pauseButton, &muteButton};
+    const std::vector<IRenderable*> pausedLayers = {&scenery, &passengers, &board, &parkingView, &pauseButton, &muteButton, &pauseMenu};
+    const std::vector<IRenderable*> wonLayers = {&scenery, &passengers, &board, &parkingView, &pauseButton, &muteButton, &winMenu};
+    const std::vector<IRenderable*> lostLayers = {&scenery, &passengers, &board, &parkingView, &pauseButton, &muteButton, &lossMenu};
     const std::vector<IRenderable*> nameEntryLayers = {&scenery, &passengers, &board, &parkingView};
     const std::vector<IRenderable*> nextPlayerLayers = {&scenery, &passengers, &board, &parkingView, &nextPlayerMenu};
     const std::vector<IRenderable*> resultsLayers = {&scenery, &passengers, &board, &parkingView, &resultsMenu};
@@ -130,6 +160,8 @@ bool SceneryWindow::run() {
         console.printMessage("Ingrese el ID de un vehiculo o 'salir':");
     };
     auto goToMenu = [&]() {
+        music.stop();
+        engineSound.setPaused(true);
         screen = Screen::Home;
         multiplayerMode = false;
         currentPlayer = 1;
@@ -185,6 +217,7 @@ bool SceneryWindow::run() {
         lossMenu.setLevelName(levelName);
         nextPlayerMenu.setLevelName(levelName);
         screen = Screen::Playing;
+        music.play();
         levelWon = levelLost = false;
         previousScore = controller.getScoreManager().getPoints();
         floatingPoints = 0;
@@ -205,6 +238,10 @@ bool SceneryWindow::run() {
         if (!won && !lost) return false;
         levelWon = won;
         levelLost = lost;
+        music.stop();
+        engineSound.setPaused(true);
+        if (won) winSound.play();
+        else loseSound.play();
 
         if (multiplayerMode) {
             playerScores[currentPlayer - 1] = controller.getScoreManager().getPoints();
@@ -246,12 +283,18 @@ bool SceneryWindow::run() {
         const bool hasPose = busId > 0 &&
             board.vehiclePose(busId, startX, startY, startAngle, startScale);
 
+        const int pointsBefore = controller.getScoreManager().getPoints();
         if (!controller.processCommand(command)) {
+            crashSound.play();
             console.printError("ID invalido, vehiculo bloqueado o parking lleno.");
             return;
         }
         if (hasPose) parkingView.startArrival(busId, busColor, busLength, startX, startY, startAngle, startScale);
         passengers.syncWithModel(&parkingView);
+        if (controller.getScoreManager().getPoints() > pointsBefore) {
+            boardSound.play();
+        }
+        passengers.syncWithModel();
         console.printMessage("Vehiculo enviado al estacionamiento.");
         if (!checkEndGame()) showTurnInConsole();
         redraw = true;
@@ -271,6 +314,7 @@ bool SceneryWindow::run() {
         else if (event.type == ALLEGRO_EVENT_MOUSE_AXES) {
             const float x = window.toLogical(event.mouse.x);
             const float y = window.toLogical(event.mouse.y);
+            muteButton.setMousePosition(x, y);
             bool pointer = false;
 
             if (screen == Screen::Home) {
@@ -308,6 +352,17 @@ bool SceneryWindow::run() {
             const float x = window.toLogical(event.mouse.x);
             const float y = window.toLogical(event.mouse.y);
 
+            if (muteButton.contains(x, y)) {
+                audioMuted = !audioMuted;
+                muteButton.setMuted(audioMuted);
+                music.setMuted(audioMuted);
+                engineSound.setMuted(audioMuted);
+                boardSound.setMuted(audioMuted);
+                crashSound.setMuted(audioMuted);
+                winSound.setMuted(audioMuted);
+                loseSound.setMuted(audioMuted);
+            }
+
             if (screen == Screen::Home) {
                 const MenuOption option = homeMenu.optionAt(x, y);
                 if (option == MenuOption::SinglePlayer || option == MenuOption::Multiplayer) {
@@ -325,6 +380,17 @@ bool SceneryWindow::run() {
                     running = false;
                 }
             }
+            if (event.mouse.button == 1 && muteButton.contains(x, y)) {
+         audioMuted = !audioMuted;
+         muteButton.setMuted(audioMuted);
+         music.setMuted(audioMuted);
+         engineSound.setMuted(audioMuted);
+         boardSound.setMuted(audioMuted);
+         crashSound.setMuted(audioMuted);
+         winSound.setMuted(audioMuted);
+         loseSound.setMuted(audioMuted);
+         redraw = true;
+     }
             else if (screen == Screen::Menu) {
                 const MenuOption option = mainMenu.optionAt(x, y);
                 if (option == MenuOption::Exit) {
@@ -344,6 +410,8 @@ bool SceneryWindow::run() {
             else if (screen == Screen::Playing) {
                 if (pauseButton.contains(x, y)) {
                     screen = Screen::Paused;
+                    music.setPaused(true);
+                    engineSound.setPaused(true);
                     console.printMessage("Juego en pausa.");
                     window.setPointerCursor(false);
                 } else if (!levelWon && !levelLost) {
@@ -355,6 +423,7 @@ bool SceneryWindow::run() {
                 const MenuOption option = pauseMenu.optionAt(x, y);
                 if (option == MenuOption::Resume) {
                     screen = Screen::Playing;
+                    music.setPaused(false);
                     showTurnInConsole();
                 } else if (option == MenuOption::Retire) {
                     goToMenu();
@@ -437,8 +506,11 @@ bool SceneryWindow::run() {
                 }
             } else if (screen == Screen::Playing && pauseKey) {
                 screen = Screen::Paused;
+                music.setPaused(true);
+                engineSound.setPaused(true);
             } else if (screen == Screen::Paused && pauseKey) {
                 screen = Screen::Playing;
+                music.setPaused(false);
                 showTurnInConsole();
             } else if (screen == Screen::Leaderboard && key == ALLEGRO_KEY_ESCAPE) {
                 goToMenu();
@@ -463,6 +535,7 @@ bool SceneryWindow::run() {
                 } else if (screen == Screen::Paused) {
                     if (command == "p" || command == "continuar") {
                         screen = Screen::Playing;
+                        music.setPaused(false);
                         showTurnInConsole();
                     } else if (command == "salir") {
                         goToMenu();
