@@ -48,6 +48,7 @@
 #include "SpriteBank.h"
 #include "../Modelo/Queue.h"
 #include "../Modelo/WaitingRoom.h"
+#include "ParkingRenderer.h"
 #include <vector>
 
 class PassengerRenderer : public IRenderable {
@@ -59,8 +60,10 @@ private:
         float y;
         float normalX;
         float normalY;
+        float dist;
     };
-
+// un punto del camino con su distancia acumulada desde la entrada
+    struct PathPoint { float x; float y; float dist; float normalX; float normalY; };
     // Un puesto de la glorieta: en qué anillo está y su ángulo de partida.
     // Ej: {2, 0.13} -> anillo de afuera, un poco detrás del embarque.
     struct RingSlot {
@@ -79,6 +82,15 @@ private:
         int slot;
         int lane;
         bool moving;
+        // Desfase en ángulo con su puesto cuando se está acomodando en la glorieta (0 = ya llegó).
+        float lag;
+        float lagStart;
+        float startRx;
+        float startRy;
+        float pos = 0.0f;
+        float lateral = 0.0f;
+        bool entering = false;
+        int ringSlot = 0;
     };
 
     // Fila estática del modelo (personas esperando en los caminos).
@@ -108,6 +120,9 @@ private:
     // Puestos de espera del camino izquierdo (el derecho es su espejo), todos fuera de la glorieta.
     // Ej: la fila 0 es la que queda pegada al borde de la glorieta.
     std::vector<LaneRow> laneRows;
+    std::vector<float> rowTable;
+    int firstRow;
+    std::vector<PathPoint> lanePath;
 
     // Puestos de la glorieta ordenados desde el embarque hacia atrás.
     // Ej: el puesto 0 está frente al paso peatonal.
@@ -117,9 +132,41 @@ private:
     // Ej: 120 en la glorieta + los que quepan en los caminos.
     std::vector<Walker> walkers;
 
+    // Una persona que sube a un bus: sale de donde estaba y camina a su puesto.
+    struct Boarder {
+        float startX;
+        float startY;
+        float targetX;
+        float targetY;
+        int color;
+        int frameOffset;
+        float elapsed;
+        float duration;
+    };
+
+    // Personas que están caminando hacia un bus en este momento.
+    std::vector<Boarder> boarders;
+
+    // Un grupo de la fila estática tal como estaba la última vez.
+    struct Group {
+        int color;
+        int amount;
+    };
+
+    // Fila estática de la última vez (para saber quién pasó a la glorieta).
+    std::vector<Group> lastQueue;
+
+    // Grupos que ya salieron de la fila; mantiene a cada grupo en su mismo camino.
+    int laneOffset;
+    float gateTimer[2];
+
     // Calcula los puestos de espera siguiendo la forma del camino, sin entrar a la glorieta.
     // Ej: se llama una sola vez en el constructor.
     void buildLaneRows();
+    void lanePoint(float pos, float lateral, int lane, float& x, float& y) const;
+    float rowDist(int k) const;
+    bool rowsTooClose(float distA, float distB) const;
+    void joinRing(Walker& walker) const;
 
     // Calcula los puestos de la glorieta, más puestos en los anillos más grandes.
     // Ej: 31 adentro, 40 en el medio y 49 afuera = 120.
@@ -140,7 +187,7 @@ public:
 
     // Vuelve a crear los caminantes leyendo el modelo (se llama al cargar un nivel).
     // Ej: después de controller.loadLevel(...), passengers.syncWithModel();
-    void syncWithModel();
+    void syncWithModel(const ParkingRenderer* parkingView = nullptr);
 
     // Mueve a los caminantes, resuelve choques y avanza las animaciones.
     // Ej: passengers.update(1.0 / 60.0);

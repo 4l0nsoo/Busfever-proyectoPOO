@@ -41,6 +41,7 @@
 #include "Animation.h"
 #include "SpriteBank.h"
 #include "../Modelo/Parking.h"
+#include <vector>
 
 class ParkingRenderer : public IRenderable {
 private:
@@ -56,7 +57,41 @@ private:
     // Ej: el motor vibra mientras esperan.
     Animation vehicleAnimation;
 
+    // Un bus que se ve en el parqueadero. Si el modelo ya lo despachó, se queda
+    // un momento más para que la gente alcance a subir.
+    struct ShownBus {
+        int id;
+        int color;
+        int length;
+        int slot;
+        bool traveling;
+        float startX;
+        float startY;
+        float startAngle;
+        float startScale;
+        double elapsed;
+        bool leaving;
+        double leaveTime;
+    };
+
+    // Buses que se están dibujando (los del modelo y los que van saliendo).
+    std::vector<ShownBus> shown;
+
+    // Primer puesto que no tiene ningún bus dibujado.
+    int freeSlot() const;
+
+    // Compara con el modelo: agrega los buses nuevos y marca los que ya se fueron.
+    void syncWithModel();
+
 public:
+    // Empieza la animación de un bus que acaba de salir del tablero.
+    void startArrival(int id, int color, int length, float x, float y, float angle, float scale);
+
+    // Borra todo lo dibujado (se llama al cargar un nivel).
+    void reset();
+
+    // Dice en qué puesto está el bus de ese color. Retorna false si no hay.
+    bool slotOfColor(int color, int& slot) const;
     // Recibe el parqueadero y el banco de sprites.
     // Ej: ParkingRenderer parkingView(parking, sprites);
     ParkingRenderer(const Parking& parking, const SpriteBank& sprites);
