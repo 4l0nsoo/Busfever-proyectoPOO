@@ -36,34 +36,35 @@
 
 #include <iostream>
 #include <cassert>
+#include <memory>
 #include "../Modelo/Bus.h"
 
 void testDatosYLargo() {
-    Bus b(1, 16, 2, "derecha", 0, 0);
+    Bus b(1, 2, "derecha", 0, 0);
     assert(b.getId() == 1);
     assert(b.getColor() == 2);
-    assert(b.getSeatsLeft() == 16);
+    assert(b.getSeatsLeft() == 40);
     assert(b.isFull() == false);
 
-    // el largo depende de la capacidad
-    assert(b.getLength() == 1);
-    assert(Bus(2, 24, 1, "arriba", 0, 0).getLength() == 2);
-    assert(Bus(3, 40, 1, "arriba", 0, 0).getLength() == 3);
+    // El bus grande siempre ocupa 3 celdas de largo
+    assert(b.getLength() == 3);
 }
 
 void testSubirPasajeros() {
-    Bus b(1, 16, 2, "derecha", 0, 0);
+    Bus b(1, 2, "derecha", 0, 0);
 
-    assert(b.board(10) == 0);
-    assert(b.getSeatsLeft() == 6);
+    assert(b.board(25) == 0);
+    assert(b.getSeatsLeft() == 15);
+    assert(b.isFull() == false);
 
-    // suben 6 y sobran 4
-    assert(b.board(10) == 4);
+    // Suben 15 y sobran 5 de un grupo de 20
+    assert(b.board(20) == 5);
+    assert(b.getSeatsLeft() == 0);
     assert(b.isFull() == true);
 }
 
-void testMovimientos() {
-    Bus b(1, 16, 2, "derecha", 0, 0);
+void testMovimientosYClonacion() {
+    Bus b(1, 2, "derecha", 0, 0);
     assert(b.getX() == 0);
     assert(b.getY() == 0);
 
@@ -74,20 +75,27 @@ void testMovimientos() {
 
     b.setDirection("arriba");
     assert(b.getDirection() == "arriba");
+
+    std::unique_ptr<Vehicle> copia(b.clone());
+    assert(copia->getId() == 1);
+    assert(copia->getColor() == 2);
+    assert(copia->getLength() == 3);
+    assert(copia->getX() == 3);
+    assert(copia->getY() == 4);
+    assert(copia->getDirection() == "arriba");
 }
 
 int main() {
-    
     std::cout << "=== INICIANDO PRUEBAS UNITARIAS: CLASE BUS ===\n";
 
     testDatosYLargo();
-    std::cout << "  [OK] Datos del bus y largo segun la capacidad.\n";
+    std::cout << "  [OK] Datos del bus y largo fijo (3 celdas).\n";
 
     testSubirPasajeros();
-    std::cout << "  [OK] Subir pasajeros (board) y bus lleno.\n";
+    std::cout << "  [OK] Subir pasajeros (board) y bus lleno (40 asientos).\n";
 
-    testMovimientos();
-    std::cout << "  [OK] Movimientos (setx, sety, setDirection).\n";
+    testMovimientosYClonacion();
+    std::cout << "  [OK] Movimientos (setx, sety, setDirection) y clone().\n";
 
     std::cout << "=== TODAS LAS PRUEBAS DE BUS PASARON CORRECTAMENTE ===\n";
     return 0;

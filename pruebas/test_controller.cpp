@@ -48,9 +48,9 @@ void testComandosValidos() {
     WaitingRoom room(parking, queue);
     Controller controller(traffic, parking, room, queue);
 
-    traffic.addBus(Bus(1, 16, 1, "derecha", 0, 0));
+    traffic.addBus(Bus(1, 1, "derecha", 0, 0));
 
-    // el bus 1 tiene el camino libre, entonces sale al parqueadero
+    // El bus 1 tiene el camino libre, entonces sale al parqueadero
     assert(controller.processCommand("1") == true);
     assert(traffic.getBus(1) == nullptr);
     assert(parking.getBuses().size() == 1);
@@ -63,24 +63,24 @@ void testComandosInvalidos() {
     WaitingRoom room(parking, queue);
     Controller controller(traffic, parking, room, queue);
 
-    traffic.addBus(Bus(1, 16, 1, "derecha", 0, 0));
+    traffic.addBus(Bus(1, 1, "derecha", 0, 0));
 
-    // texto que no es un numero
+    // Texto que no es un número
     assert(controller.processCommand("abc") == false);
     assert(controller.processCommand("") == false);
     assert(controller.processCommand("1x") == false);
 
-    // numero demasiado grande y bus que no existe
+    // Número demasiado grande y vehículo que no existe
     assert(controller.processCommand("99999999999") == false);
     assert(controller.processCommand("99") == false);
 
-    // nada de lo anterior debe mover el bus
+    // Nada de lo anterior debe mover el bus
     assert(traffic.getBus(1) != nullptr);
     assert(parking.getBuses().empty() == true);
 
-    // bus bloqueado: el bus 3 le tapa el camino al bus 2
-    traffic.addBus(Bus(2, 16, 2, "derecha", 0, 2));
-    traffic.addBus(Bus(3, 16, 3, "derecha", 3, 2));
+    // Bus bloqueado: el bus 2 (x=0..2, y=2) es bloqueado por el bus 3 (x=3..5, y=2)
+    traffic.addBus(Bus(2, 2, "derecha", 0, 2));
+    traffic.addBus(Bus(3, 3, "derecha", 3, 2));
     assert(controller.processCommand("2") == false);
     assert(traffic.getBus(2) != nullptr);
 }
@@ -92,15 +92,15 @@ void testParqueaderoLleno() {
     WaitingRoom room(parking, queue);
     Controller controller(traffic, parking, room, queue);
 
-    // se llenan los 4 puestos del parqueadero
+    // Se llenan los 4 puestos del parqueadero
     for (int i = 10; i < 14; i++) {
-        Bus estacionado(i, 16, 1, "derecha", 0, 0);
+        Bus estacionado(i, 1, "derecha", 0, 0);
         parking.receiveBus(estacionado);
     }
     assert(parking.isFull() == true);
 
-    // aunque el bus 1 pueda salir, ya no hay puesto
-    traffic.addBus(Bus(1, 16, 2, "derecha", 0, 5));
+    // Aunque el bus 1 pueda salir, ya no hay puesto disponible
+    traffic.addBus(Bus(1, 2, "derecha", 0, 5));
     assert(controller.processCommand("1") == false);
     assert(traffic.getBus(1) != nullptr);
 }
@@ -112,19 +112,19 @@ void testCargaDeArchivos() {
     WaitingRoom room(parking, queue);
     Controller controller(traffic, parking, room, queue);
 
-    // nivel 1 con el cargador: 34 buses y 42 grupos de pasajeros
+    // Nivel 1 con el cargador: 34 vehículos y 42 grupos de pasajeros
     TextLevelLoader loader;
     loader.load("nivel1_facil.txt", traffic, queue);
     assert(traffic.getBusCount() == 34);
     assert(queue.getPassengers().size() == 42);
 
-    // con el controlador tambien se llena la sala de espera
+    // Con el controlador también se llena la sala de espera
     controller.loadLevel("nivel1_facil.txt");
     assert(traffic.getBusCount() == 34);
     assert(room.getPeopleCount() == WaitingRoom::CAPACITY);
     assert(parking.getBuses().empty() == true);
 
-    // archivo que no existe
+    // Archivo que no existe
     bool lanzo = false;
     try {
         controller.loadLevel("no_existe.txt");
@@ -133,13 +133,13 @@ void testCargaDeArchivos() {
     }
     assert(lanzo == true);
 
-    // archivo con la cantidad de buses mal (dice 2 y trae 1)
+    // Archivo con cantidad inconsistente de vehículos (declara 2 y trae 1)
     std::ofstream malo("nivel_malo_prueba.txt");
     malo << "TABLERO 4 4\n";
     malo << "PASAJEROS 1\n";
     malo << "1 5\n";
     malo << "BUSES 2\n";
-    malo << "1 1 0 0 derecha 1 16\n";
+    malo << "CAR 1 0 0 derecha 1\n";
     malo.close();
 
     lanzo = false;
@@ -153,14 +153,14 @@ void testCargaDeArchivos() {
 }
 
 void testSeleccionDeDificultad() {
-    // archivo, nombre y numero de cada nivel
+    // Archivo, nombre y número de cada nivel
     assert(LevelCatalog::getFilePath(Difficulty::Easy) == "nivel1_facil.txt");
     assert(LevelCatalog::getFilePath(Difficulty::Normal) == "nivel2_normal.txt");
     assert(LevelCatalog::getFilePath(Difficulty::Hard) == "nivel3_dificil.txt");
     assert(LevelCatalog::getName(Difficulty::Normal) == "Normal");
     assert(LevelCatalog::getNumber(Difficulty::Hard) == 3);
 
-    // numeros validos e invalidos
+    // Números válidos e inválidos
     Difficulty d = Difficulty::Easy;
     assert(LevelCatalog::fromNumber(2, d) == true);
     assert(d == Difficulty::Normal);
@@ -168,7 +168,7 @@ void testSeleccionDeDificultad() {
     assert(LevelCatalog::fromNumber(0, d) == false);
     assert(d == Difficulty::Normal);
 
-    // el controlador recuerda la dificultad cargada
+    // El controlador recuerda la dificultad cargada
     Traffic traffic;
     Parking parking;
     Queue queue;
