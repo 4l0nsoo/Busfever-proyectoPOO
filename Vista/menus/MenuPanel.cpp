@@ -1,3 +1,27 @@
+/*
+    Proyecto: Bus Fever Party
+    Curso: Fundamentos de Programación Orientada a Objetos (FPOO)
+    Universidad del Valle
+
+    Descripción:
+    Implementación de los métodos de la clase base MenuPanel. Contiene la
+    gestión de fuentes TTF con respaldo integrado, la detección de colisión
+    rectangular de botones, la animación de contorno pulsante al señalar una
+    opción y el renderizado base del panel superpuesto en Allegro 5.
+
+    Autores:
+    - Santiago Caicedo Cabrera (202617249) - santiago.caicedo.cabrera@correounivalle.edu.co
+    - Gabriela Castaño Castillo (202617194) - gabriela.castano@correounivalle.edu.co
+    - Luis Felipe Mosquera Machado (202617429) - luis.felipe.mosquera@correounivalle.edu.co
+    - Alonso Javier Diaz Véliz (202616775) - alonso.diaz@correounivalle.edu.co
+    - Jesús Rodrigo Arango Arias (202619236) - arango.jesus@correounivalle.edu.co
+
+    Fecha: 8 de diciembre de 2026
+
+    Este es un proyecto del curso FPOO de la Universidad del Valle,
+    desarrollado con fines académicos. Puede ser utilizado con fines
+    académicos dando los créditos de la autoría.
+*/
 #include "MenuPanel.h"
 // Medidas de la ventana; están en Vista/, una carpeta arriba de Vista/menus/.
 // Ej: SceneLayout::WIDTH = 576.
